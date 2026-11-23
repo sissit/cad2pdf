@@ -46,7 +46,7 @@
 <div class="wrap">
   <header>
     <h1 data-i18n="h1">PDF 图纸转 DWG / DXF</h1>
-    <div class="hd-right"><span class="tag" data-i18n="tag">PDF → DWG · DXF · 文件只在本机浏览器里处理，不上传</span><div class="lang" role="group" aria-label="Language"><button type="button" id="l-zh" data-lang="zh">中</button><button type="button" id="l-en" data-lang="en">EN</button></div></div>
+    <div class="hd-right"><span class="tag" data-i18n="tag">PDF → DWG · DXF · 文件只在本机浏览器里处理，不上传</span><div class="lang" role="group" aria-label="Language"><a href="/zh/pdf-to-dwg" hreflang="zh-Hans" lang="zh-Hans" id="l-zh" data-lang="zh">中</a><a href="/pdf-to-dwg" hreflang="en" lang="en" id="l-en" data-lang="en">EN</a></div></div>
   </header>
   <nav class="tabs" aria-label="Tools"><a href="/zh/" data-path="/" data-i18n="tabCad">CAD 转 PDF</a><a href="/zh/pdf-to-dwg" data-path="/pdf-to-dwg" aria-current="page" data-i18n="tabPdf">PDF 转 DWG</a></nav>
 
@@ -400,7 +400,7 @@
     document.querySelectorAll("a[data-path]").forEach(a => { a.href = L(a.dataset.path) + (a.dataset.hash || ""); });
     document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
     document.querySelectorAll("[data-i18n-label]").forEach(el => el.setAttribute("label", t(el.dataset.i18nLabel)));
-    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    document.querySelectorAll(".lang a").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
     if (lastStatus) setStatus(lastStatus.k, lastStatus.kind, lastStatus.v);
     scaleHint(); fmtHint(); showBatch();
     if (files.length) preview();
@@ -417,7 +417,8 @@
   $("scale").addEventListener("change", scaleHint);
   document.querySelectorAll('input[name="fmt"]').forEach(r => r.addEventListener("change", fmtHint));
   $("txt").addEventListener("change", () => { if (files.length) preview(); });
-  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".lang a").forEach(b => b.addEventListener("click", (e) => {
+    e.preventDefault();   // switch in place (files and options stay); the link itself is for crawlers
     lang = b.dataset.lang;
     try { localStorage.setItem("cad2pdf-lang", lang); } catch (e) {}
     try { history.replaceState(null, "", L("/pdf-to-dwg")); } catch (e) {}

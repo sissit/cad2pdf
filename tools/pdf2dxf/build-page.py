@@ -4,7 +4,7 @@ pages look the same, and fills in the UI strings and FAQ (visible HTML + FAQPage
 Run from the repo root: python3 tools/pdf2dxf/build-page.py"""
 import json, re, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-idx = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read()
+idx = open(os.path.join(ROOT, 'zh.html'), encoding='utf-8').read()
 a = idx.index('<style>\n/* Layout'); b = idx.index('</style>', a) + 8
 css = idx[a:b]
 m = re.search(r'/\* tabs \*/.*?/\* /tabs \*/', idx, re.S)
