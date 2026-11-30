@@ -3,7 +3,7 @@
 // either the linework or the text, so the page can thicken lines to the plot
 // line weight without smearing text.
 import { AcApDocManager, AcApFontUtil, LIBREDWG_PARSER_WORKER_FILE, MTEXT_RENDERER_WORKER_FILE, collectTextStyleFontNames } from '@mlightcad/cad-simple-viewer';
-import { AcCmEventManager, AcDbArcAlignedText, AcDbBlockReference, AcDbDatabaseConverterManager, AcDbDimension, AcDbEntity, AcDbHatch, AcDbLeader, AcDbFileType, AcDbMLeader, AcDbMText, AcDbPolyline, AcDbRenderingCache, AcDbTable, AcDbText } from '@mlightcad/data-model';
+import { AcCmEventManager, acdbHostApplicationServices, AcDbArcAlignedText, AcDbBlockReference, AcDbDatabaseConverterManager, AcDbDimension, AcDbEntity, AcDbHatch, AcDbLeader, AcDbFileType, AcDbMLeader, AcDbMText, AcDbPolyline, AcDbRenderingCache, AcDbTable, AcDbText } from '@mlightcad/data-model';
 import { AcGeArea2d, AcGeBox2d, AcGePoint2d, AcGePoint3d, AcGePolyline2d } from '@mlightcad/geometry-engine';
 import polybool from '@velipso/polybool';
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter';
@@ -364,6 +364,16 @@ function flattenElevation(db) {
     } catch (e) { /* leave it */ }
   }
   return n;
+}
+
+async function toModelSpace(view, db) {
+  const ms = db.tables.blockTable.modelSpace.objectId;
+  if (!ms || view.activeLayoutBtrId === ms) return false;
+  try {
+    acdbHostApplicationServices().layoutManager.setCurrentLayoutBtrId(ms, db);
+    await view.waitUntilIdle(120000);
+  } catch (e) { /* stay where we are */ }
+  return view.activeLayoutBtrId === ms;
 }
 
 // "\\" in MTEXT is a literal backslash. The text worker takes "\\" followed by text for the start of
@@ -1002,6 +1012,10 @@ window.CADHIFI = {
     view.backgroundColor = 0xffffff;          // paper: ACI 7 draws black
     await view.waitUntilIdle(120000);
     const db = m.curDocument.database;
+    // A drawing saved with a layout tab open (TILEMODE 0) opened on that paper-space layout, so the
+    // pages (found in model space) came out with only what the layout itself holds - a title block,
+    // or nothing. The PDF is made from model space: switch to it.
+    if (await toModelSpace(view, db)) { view.backgroundColor = 0xffffff; await view.waitUntilIdle(120000); }   // the switch put back the dark model-space background
     for (const rec of db.tables.blockTable.newIterator()) for (const x of rec.newIterator()) if (x.visibility === false) x.__hidden = true;
     const fixed = hideFrozenInserts(db) + inheritLayer0(db) + leaderDimColors(db) + dashWidePolylines(db) + flattenElevation(db) + literalBackslashes(db) + paragraphUnits(db) + flattenMTextHeight(db) + mapLatinFonts(db);
     // Every PDF starts with the line work pass, so open straight into it: one drawing pass here
