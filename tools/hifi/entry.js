@@ -1076,6 +1076,14 @@ window.CADHIFI = {
     // A drawing saved with a layout tab open (TILEMODE 0) opened on that paper-space layout, so the
     // pages (found in model space) came out with only what the layout itself holds - a title block,
     // or nothing. The PDF is made from model space: switch to it.
+    // Layers the page asks to show although the drawing sets them to not plot (Chinese
+    // translation layers): mark them plottable; the renderer checks this when it draws.
+    let plot = 0;
+    for (const n of (opts && opts.plotLayers) || []) {
+      let L = null; try { L = db.tables.layerTable.getAt(n); } catch (e) { /* */ }
+      if (L && L.isPlottable === false) { L.isPlottable = true; plot++; }
+    }
+    if (plot) { AcDbRenderingCache.instance.clear(); await redraw(m); await view.waitUntilIdle(120000); }
     if (await toModelSpace(view, db)) { view.backgroundColor = 0xffffff; await view.waitUntilIdle(120000); }   // the switch put back the dark model-space background
     for (const rec of db.tables.blockTable.newIterator()) for (const x of rec.newIterator()) if (x.visibility === false) x.__hidden = true;
     const fixed = hideFrozenInserts(db) + inheritLayer0(db) + leaderDimColors(db) + dashWidePolylines(db) + flattenElevation(db) + literalBackslashes(db) + paragraphUnits(db) + flattenMTextHeight(db) + mapLatinFonts(db);

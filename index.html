@@ -81,7 +81,7 @@ h1 { font-family: var(--display); font-weight: 600; font-size: 1.7rem; letter-sp
 .lang a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .main { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
 @media (max-width: 820px) { .main { grid-template-columns: minmax(0, 1fr); } }
-.rail { display: grid; gap: 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }
+.rail { min-width: 0; overflow-wrap: anywhere; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 6px; padding: 16px; }
 .drop {
   display: grid; gap: 4px; place-items: center; text-align: center; padding: 20px 12px;
   border: 1.5px dashed var(--rule); border-radius: 6px; cursor: pointer; transition: border-color .15s, background .15s;
@@ -216,6 +216,7 @@ button.go:disabled { opacity: .5; cursor: progress; }
           <label><input type="radio" name="color" id="c-mono" value="mono"><span data-i18n="cMono">Black &amp; white</span></label>
         </div>
         <label class="check"><input type="checkbox" id="noplot"> <span data-i18n="noplot">Include layers set to not plot (AutoCAD leaves them out)</span></label>
+        <label class="check" id="cn-row" hidden><input type="checkbox" id="cnlayers"> <span><span data-i18n="cnlayers">Show the Chinese translation layers (set to not plot in the drawing)</span> <span id="cn-names" style="color:var(--muted, #777)"></span></span></label>
         <label class="check"><input type="checkbox" id="frames" checked> <span data-i18n="frames">One page per drawing frame (like plotting each title block in AutoCAD)</span></label>
         <label class="check" id="layouts-row" hidden><input type="checkbox" id="layouts"> <span data-i18n="layouts">Plot the layouts (sheets drawn on layout tabs: one page per layout, with its title block and viewports)</span></label>
         <label class="check"><input type="checkbox" id="trim" checked> <span data-i18n="trim">Ignore stray objects far from the main drawing</span></label>
@@ -353,7 +354,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       h1: "DWG 图纸转 PDF", tag: "DWG · DXF → PDF · 文件只在本机浏览器里处理，不上传",
       pick: "选择或拖入图纸（可多选）", support: "支持 .dwg（R13 至最新版）和 .dxf", paper: "纸张", orient: "方向",
       auto: "自动", land: "横向", port: "纵向", color: "颜色", cColor: "彩色", cMono: "黑白",
-      noplot: "打印「不打印」图层（AutoCAD 默认不打）", trim: "忽略离主图很远的零散对象", frames: "按图框分页（每个图框一页，和 AutoCAD 出图一样）", layouts: "按布局出图（图纸画在布局里时：每个布局一页，带图签和视口）", lw: "线宽", dropped: "未打印的图框外对象", mPages: "页数", pageN: "第 {n} 页", 
+      noplot: "打印「不打印」图层（AutoCAD 默认不打）", cnlayers: "显示中文翻译图层（原图设为不打印）", trim: "忽略离主图很远的零散对象", frames: "按图框分页（每个图框一页，和 AutoCAD 出图一样）", layouts: "按布局出图（图纸画在布局里时：每个布局一页，带图签和视口）", lw: "线宽", dropped: "未打印的图框外对象", mPages: "页数", pageN: "第 {n} 页", 
       fmt: "输出方式", fmtImg: "图片", fmtVec: "矢量", fmtHint: "矢量（默认）：线条和文字放大不糊，转得快，文件小。图片：原来的方式；图纸里有插入的照片时请选图片。", vecProg: "正在生成矢量 PDF…第 {n}/{m} 页", vec: "矢量",
       lwAuto: "自动（按图的疏密）", lw13: "0.13 mm　细", lw25: "0.25 mm　标准", lw35: "0.35 mm　粗", lw50: "0.50 mm　很粗",
       hifiLoad: "正在加载高保真渲染组件…", hifiOpen: "正在准备高保真渲染（读取图纸和字体）…", hifiPage: "正在渲染第 {n}/{m} 页…（{p}%）", hifiProg: "正在生成 PDF…（{p}%）", hifiLines: "正在渲染线条…（{p}%）", hifiText: "正在渲染文字…（{p}%）", hifi: "高保真", vecFallback: "高保真渲染失败，已自动改用矢量方式，中文可能显示不正常",
@@ -425,7 +426,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       h1: "DWG to PDF", tag: "DWG · DXF → PDF · Files stay in your browser, nothing is uploaded",
       pick: "Choose or drop drawings (one or many)", support: ".dwg (R13 to latest) and .dxf", paper: "Sheet size", orient: "Orientation",
       auto: "Auto", land: "Landscape", port: "Portrait", color: "Color", cColor: "Color", cMono: "Black & white",
-      noplot: "Include layers set to not plot (AutoCAD leaves them out)", trim: "Ignore stray objects far from the main drawing", frames: "One page per drawing frame (like plotting each title block in AutoCAD)", layouts: "Plot the layouts (sheets drawn on layout tabs: one page per layout, with its title block and viewports)", lw: "Line weight", dropped: "Objects outside frames left off", mPages: "Pages", pageN: "Page {n}", 
+      noplot: "Include layers set to not plot (AutoCAD leaves them out)", cnlayers: "Show the Chinese translation layers (set to not plot in the drawing)", trim: "Ignore stray objects far from the main drawing", frames: "One page per drawing frame (like plotting each title block in AutoCAD)", layouts: "Plot the layouts (sheets drawn on layout tabs: one page per layout, with its title block and viewports)", lw: "Line weight", dropped: "Objects outside frames left off", mPages: "Pages", pageN: "Page {n}", 
       fmt: "Output", fmtImg: "Image", fmtVec: "Vector", fmtHint: "Vector (default): lines and text stay sharp at any zoom, faster, smaller files. Image: the original method; choose it if the drawing contains inserted photos.", vecProg: "Creating vector PDF… page {n} of {m}", vec: "vector",
       lwAuto: "Auto (by drawing density)", lw13: "0.13 mm  fine", lw25: "0.25 mm  standard", lw35: "0.35 mm  bold", lw50: "0.50 mm  heavy",
       hifiLoad: "Loading the high-fidelity renderer…", hifiOpen: "Preparing high-fidelity render (reading drawing and fonts)…", hifiPage: "Rendering page {n} of {m}… ({p}%)", hifiProg: "Creating PDF… ({p}%)", hifiLines: "Rendering linework… ({p}%)", hifiText: "Rendering text… ({p}%)", hifi: "high fidelity", vecFallback: "high-fidelity rendering failed, so vector output was used; Chinese text may not display correctly",
@@ -914,11 +915,13 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       if (ptr == null) fail("dwgUnreadable");
       try { db = lib.convert(ptr); } finally { try { lib.dwg_free(ptr); } catch (e) {} }
     }
-    const layers = {};
+    const layers = {}, cnLayers = [];
     for (const l of (db.tables && db.tables.LAYER && db.tables.LAYER.entries) || []) {
       if (!l || l.name == null) continue;
       const ci = l.colorIndex == null ? 7 : l.colorIndex;
-      layers[l.name] = { color: aciRgb(ci), visible: !(l.off || l.frozen || ci < 0 || (l.plotFlag === 0 && !$("noplot").checked) || /^defpoints$/i.test(l.name)) };
+      const cn = l.plotFlag === 0 && isCnLayer(l.name);
+      if (cn) cnLayers.push(l.name);
+      layers[l.name] = { color: aciRgb(ci), visible: !(l.off || l.frozen || ci < 0 || (l.plotFlag === 0 && !$("noplot").checked && !(cn && $("cnlayers").checked)) || /^defpoints$/i.test(l.name)) };
     }
     const blocks = {};
     let model = null;
@@ -930,6 +933,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
     }
     if (!model) model = (db.entities || []).filter(e => !/^\*paper_space/i.test(e.ownerBlockRecordSoftId || "")).map(normDwg).filter(Boolean);
     const r = renderModel({ layers, blocks, entities: model });
+    r.cnLayers = cnLayers;
     const layouts = layoutsOf(db);
     if (layouts.length) {
       r.boxes = measureBoxes(r.content);
@@ -938,6 +942,11 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
     }
     return r;
   }
+
+  // Drawings from Chinese design institutes for US projects often keep a Chinese translation of the
+  // notes on its own layer, set to not plot so the issued sheets are English only: S-TEXT(CH),
+  // S-TEXT-CHN, A-ANNO-中文 … The reader of a converted PDF often wants exactly those.
+  const isCnLayer = (name) => !/^defpoints$/i.test(name || "") && /(^|[^a-z])(ch|cn|chn|chs|chinese|zh)([^a-z]|$)|中文|翻译|汉字|中英/i.test(name || "");
 
   // ---------- Paper-space layouts ----------
   // Sheets drawn on layout tabs: the title block and notes sit in the layout, the drawing is what
@@ -1460,10 +1469,12 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
         if (!dwgLib) showBusy(t("loadingLib"));
         r = await dwgToSvg(buf);
       }
-      Object.assign(state, { layoutContent: null, layoutPages: null, layoutLayers: null, layoutDefault: false, boxes: null }, r, { name: file.name, isSample: false, file });
+      Object.assign(state, { layoutContent: null, layoutPages: null, layoutLayers: null, layoutDefault: false, boxes: null, cnLayers: null }, r, { name: file.name, isSample: false, file });
       if (!state.boxes) state.boxes = measureBoxes(r.content);
       state.modelContent = r.content; state.modelBoxes = state.boxes; state.modelLayers = r.layers;
       $("layouts-row").hidden = !state.layoutPages;
+      $("cn-row").hidden = !(r.cnLayers && r.cnLayers.length);
+      $("cn-names").textContent = r.cnLayers && r.cnLayers.length ? "(" + r.cnLayers.slice(0, 4).join(", ") + (r.cnLayers.length > 4 ? ", …" : "") + ")" : "";
       $("layouts").checked = !!(state.layoutPages && state.layoutDefault);
       useLayouts();
       render();
@@ -1482,8 +1493,8 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
 
 
   // ---------- High fidelity: mlightcad CAD viewer rendered off screen ----------
-  const HIFI_VER = "872f0a87a2";   // set by tools/hifi/build.js
-  const HIFI_DATE = "2026-11-30 00:03";  // build date, shown as the version; set by tools/hifi/build.js
+  const HIFI_VER = "f0ac7b8a01";   // set by tools/hifi/build.js
+  const HIFI_DATE = "2026-11-30 05:33";  // build date, shown as the version; set by tools/hifi/build.js
   const HIFI_BASE = new URL("/hifi/", location.origin).href;
   const HIFI_FONTS = window.CAD2PDF_FONT_BASE || "https://cdn.jsdelivr.net/gh/mlightcad/cad-data@main/";
   let hifiLib = null, hifiDoc = null;
@@ -1502,12 +1513,14 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
   async function hifiReady() {
     const H = await loadHifi();
     const key = state.file || state.name, noplot = $("noplot").checked;
-    if (hifiDoc && hifiDoc.key === key && hifiDoc.noplot === noplot) return hifiDoc.ready.then(() => H);
+    const plotLayers = !noplot && $("cnlayers").checked ? (state.cnLayers || []) : [];
+    const pk = noplot + "|" + plotLayers.join("\n");
+    if (hifiDoc && hifiDoc.key === key && hifiDoc.noplot === pk) return hifiDoc.ready.then(() => H);
     const file = state.file || new File([window.SAMPLE_DXF], "sample.dxf");
     const pre = state.preParsed;
-    const ready = file.arrayBuffer().then(buf => H.open(buf, file.name, { assetBase: HIFI_BASE, fontBase: HIFI_FONTS, drawNoPlotLayers: noplot, preParsed: pre }));
+    const ready = file.arrayBuffer().then(buf => H.open(buf, file.name, { assetBase: HIFI_BASE, fontBase: HIFI_FONTS, drawNoPlotLayers: noplot, plotLayers, preParsed: pre }));
     if (pre) ready.then(() => { if (state.preParsed === pre) state.preParsed = null; }, () => {});   // used once; free it
-    hifiDoc = { key, noplot, ready };
+    hifiDoc = { key, noplot: pk, ready };
     ready.catch(() => { if (hifiDoc && hifiDoc.key === key) hifiDoc = null; });
     await ready;
     return H;
@@ -1958,7 +1971,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
   // The PDFs of the last finished batch, kept so switching between ZIP and merged PDF (with the
   // same files and settings) only repackages them instead of converting everything again.
   let lastBatch = null;
-  const batchSig = () => ["size", "lw"].map(id => $(id).value).concat(["noplot", "frames", "trim"].map(id => $(id).checked),
+  const batchSig = () => ["size", "lw"].map(id => $(id).value).concat(["noplot", "cnlayers", "frames", "trim", "layouts"].map(id => $(id).checked),
     ["orient", "color", "fmt"].map(n => document.querySelector('input[name="' + n + '"]:checked').value)).join("|");
   async function runBatch() {
     const btn = $("go"); btn.disabled = true; busy = true;
@@ -2046,6 +2059,8 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
   ["size", "lw"].forEach(id => $(id).addEventListener("change", render));
   // Plot flags are applied while reading the drawing, so re-read it.
   $("noplot").addEventListener("change", () => { if (state.file) loadFile(state.file); else render(); });
+  $("cnlayers").checked = document.documentElement.lang !== "en";   // Chinese page: show them by default
+  $("cnlayers").addEventListener("change", () => { if (state.file) loadFile(state.file); else render(); });
   ["trim", "frames"].forEach(id => $(id).addEventListener("change", () => { if (state.boxes) { applyFrame(); render(); } }));
   $("layouts").addEventListener("change", () => { if (state.boxes) { useLayouts(); render(); } });
   document.querySelectorAll('input[name="orient"], input[name="color"]').forEach(r => r.addEventListener("change", render));
@@ -2064,7 +2079,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
     const settings = $("fb-set").checked ? {
       file: state.isSample ? "" : state.name, sheet: val("#size"), orient: val('input[name="orient"]:checked'),
       color: val('input[name="color"]:checked'), output: val('input[name="fmt"]:checked'), lw: val("#lw"),
-      frames: String($("frames").checked), noplot: String($("noplot").checked), trim: String($("trim").checked),
+      frames: String($("frames").checked), noplot: String($("noplot").checked), cnlayers: String($("cnlayers").checked), layouts: String($("layouts").checked), trim: String($("trim").checked),
       version: HIFI_DATE, status: $("status").textContent.slice(0, 200), screen: innerWidth + "x" + innerHeight,
     } : null;
     btn.disabled = true; st.textContent = t("fbSending");
