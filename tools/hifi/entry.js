@@ -3,7 +3,7 @@
 // either the linework or the text, so the page can thicken lines to the plot
 // line weight without smearing text.
 import { AcApDocManager, AcApFontUtil, LIBREDWG_PARSER_WORKER_FILE, MTEXT_RENDERER_WORKER_FILE, collectTextStyleFontNames } from '@mlightcad/cad-simple-viewer';
-import { AcCmEventManager, acdbHostApplicationServices, AcDbArcAlignedText, AcDbBlockReference, AcDbDatabaseConverterManager, AcDbDimension, AcDbEntity, AcDbHatch, AcDbLeader, AcDbFileType, AcDbMLeader, AcDbMText, AcDbPolyline, AcDbRenderingCache, AcDbTable, AcDbText } from '@mlightcad/data-model';
+import { AcCmEventManager, acdbHostApplicationServices, AcDbArcAlignedText, AcDbBlockReference, AcDbDatabaseConverterManager, AcDbDimension, AcDbEntity, AcDbHatch, AcDbLeader, AcDbFileType, AcDbMLeader, AcDbMText, AcDbPolyline, AcDbRenderingCache, AcDbTable, AcDbText, AcDbViewport } from '@mlightcad/data-model';
 import { AcGeArea2d, AcGeBox2d, AcGePoint2d, AcGePoint3d, AcGePolyline2d } from '@mlightcad/geometry-engine';
 import polybool from '@velipso/polybool';
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter';
@@ -366,6 +366,26 @@ function flattenElevation(db) {
   return n;
 }
 
+// A page is one capture of model space, or (a paper-space layout) several: the sheet itself, then
+// one per viewport, each with its own box, scale, place on the page and clip.
+const partsOf = (o) => o.parts && o.parts.length ? o.parts : [{ box: o.box, ox: o.ox, oy: o.oy, s: o.s, clip: o.clip }];
+let placedRefs = [], placedKey = '[]', vpHiddenKey = '';
+
+// Layers frozen in a layout viewport (VP freeze) are left out of what that viewport shows.
+async function hideLayers(names) {
+  const key = (names || []).slice().sort().join('\n');
+  if (key === vpHiddenKey) return;
+  vpHiddenKey = key;
+  const set = new Set(names || []), db = mgr.curDocument.database;
+  for (const rec of db.tables.blockTable.newIterator()) for (const x of rec.newIterator()) {
+    const h = set.has(x.layer);
+    if (h) { x.__vpHidden = true; if (x.visibility !== false) x.visibility = false; }
+    else if (x.__vpHidden) { x.__vpHidden = false; if (!x.__hidden) x.visibility = true; }
+  }
+  applyPass(db, pass);
+  AcDbRenderingCache.instance.clear(); await redraw(mgr); await settle(mgr.curView);
+}
+
 async function toModelSpace(view, db) {
   const ms = db.tables.blockTable.modelSpace.objectId;
   if (!ms || view.activeLayoutBtrId === ms) return false;
@@ -527,13 +547,13 @@ let pass = 'all';
 function applyPass(db, mode) {
   let n = 0;
   const set = (x) => {
-    if (x.__hidden) return;
+    if (x.__hidden || x.__vpHidden) return;
     const want = mode === 'all' || (isText(x) === (mode === 'text'));
     if (x.visibility !== want) { x.visibility = want; n++; }
   };
   for (const rec of db.tables.blockTable.newIterator()) {
     for (const x of rec.newIterator()) {
-      if (x.__hidden) continue;                   // hidden in the drawing itself: stays hidden
+      if (x.__hidden || x.__vpHidden) continue;   // hidden in the drawing itself (or in this viewport): stays hidden
       if (x instanceof AcDbDimension) {
         // Dimensions draw from their own block (lines + text), which is filtered like any block.
         if (!x.visibility) { x.visibility = true; n++; }
@@ -955,8 +975,13 @@ window.CADHIFI = {
     const res = [];
     for (let i = 0; i < pages.length; i++) {
       const o = pages[i];
-      const r = emitPage(await captureDraws(o.box), Object.assign({}, o, { lineW: 1, hatchW: 1, textMaxW: 0, measure: { cell: 6 } }));
-      res.push(r.stats.ink);
+      let ink = 0;
+      for (const part of partsOf(o)) {
+        await hideLayers(part.hideLayers);
+        const r = emitPage(await captureDraws(part.box), Object.assign({}, o, part, { lineW: 1, hatchW: 1, textMaxW: 0, measure: { cell: 6 } }));
+        ink = Math.max(ink, r.stats.ink || 0);
+      }
+      res.push(ink);
       if (onProgress) onProgress(i + 1, pages.length);
     }
     return res;
@@ -976,20 +1001,23 @@ window.CADHIFI = {
       await this.setPass(mode);
       for (let i = 0; i < pages.length; i++) {
         const o = pages[i];
-        let draws = await captureDraws(o.box);
-        if (mode === 'text') {
-          // Capture again after the viewer goes quiet; repeat until two captures agree.
-          for (let k = 0; k < 4; k++) {
-            await settle(mgr.curView);
-            const again = await captureDraws(o.box);
-            const same = size(again) === size(draws);
-            draws = again;
-            if (same) break;
+        for (const part of partsOf(o)) {
+          await hideLayers(part.hideLayers);
+          let draws = await captureDraws(part.box);
+          if (mode === 'text') {
+            // Capture again after the viewer goes quiet; repeat until two captures agree.
+            for (let k = 0; k < 4; k++) {
+              await settle(mgr.curView);
+              const again = await captureDraws(part.box);
+              const same = size(again) === size(draws);
+              draws = again;
+              if (same) break;
+            }
           }
+          const r = emitPage(draws, Object.assign({}, o, part, { lineW: o[key] || o.lineW, textMaxW: mode === 'text' ? o.textMaxW : 0 }));
+          out[i].chunks.push(...r.chunks);
+          for (const k of Object.keys(r.stats)) if (typeof r.stats[k] === 'number') out[i].stats[k] = (out[i].stats[k] || 0) + r.stats[k];
         }
-        const r = emitPage(draws, Object.assign({}, o, { lineW: o[key] || o.lineW, textMaxW: mode === 'text' ? o.textMaxW : 0 }));
-        out[i].chunks.push(...r.chunks);
-        for (const k of Object.keys(r.stats)) out[i].stats[k] += r.stats[k];
         if (onProgress) onProgress(++n, pages.length * 2);
       }
     }
@@ -998,8 +1026,41 @@ window.CADHIFI = {
     return out;
   },
 
+  // Paper-space layouts printed as sheets. Each layout's block is inserted into model space where
+  // the page asks for it (beside the drawing), so the sheet's title block and notes are drawn like
+  // any model-space object; what its viewports show is captured from model space separately and
+  // clipped to the viewport (see partsOf). list: [{ block, at: { x, y } }].
+  async placeLayouts(list) {
+    const db = mgr.curDocument.database, bt = db.tables.blockTable, ms = bt.modelSpace;
+    const key = JSON.stringify(list || []);
+    if (key === placedKey) return;
+    if (placedRefs.length) { try { ms.removeEntity(placedRefs.map(r => r.objectId)); } catch (e) { /* */ } placedRefs = []; }
+    const layers = db.tables.layerTable;
+    const noPlot = (name) => {
+      if (/^defpoints$/i.test(name || '')) return true;
+      let L = null; try { L = layers.getAt(name); } catch (e) { /* */ }
+      return !!(L && L.isPlottable === false);
+    };
+    const add = [];
+    for (const L of list || []) {
+      const rec = bt.getAt(L.block);
+      if (!rec) continue;
+      // The layout's own overall viewport is not printed; nor is the frame of a viewport on a
+      // layer that does not plot (Defpoints, usually).
+      const drop = [];
+      for (const x of rec.newIterator()) if (x instanceof AcDbViewport && (!(x.number > 1) || noPlot(x.layer))) drop.push(x.objectId);
+      if (drop.length) { try { rec.removeEntity(drop); } catch (e) { /* drawn as frames */ } }
+      const r = new AcDbBlockReference(L.block);
+      r.position = new AcGePoint3d(L.at.x, L.at.y, 0);
+      add.push(r);
+    }
+    if (add.length) { ms.appendEntity(add); placedRefs = add; }
+    placedKey = key;
+    AcDbRenderingCache.instance.clear(); await redraw(mgr); await settle(mgr.curView);
+  },
   // Opens the drawing; resolves when geometry and text are ready.
   async open(buf, name, opts) {
+    placedRefs = []; placedKey = '[]'; vpHiddenKey = '';
     preParsed = opts && opts.preParsed && buf && opts.preParsed.len === buf.byteLength ? opts.preParsed : null;
     const m = setup(opts);
     let ok;

@@ -6,6 +6,7 @@ Free CAD conversion in the browser at [5cad2pdf.com](https://5cad2pdf.com). File
 
 - Default sheet: 24 × 36 in (ARCH D), full color; also ARCH E/C, Tabloid, Letter, A1, A3
 - One PDF page per drawing frame; orientation auto/landscape/portrait
+- Sheets drawn on layout tabs: one page per layout, with its title block and what its viewports show (scale, clipping, layers frozen in a viewport), as AutoCAD plots a layout
 - Color (as set in the drawing) or black & white
 - Several files at once, as a ZIP or one merged PDF
 

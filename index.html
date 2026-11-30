@@ -217,6 +217,7 @@ button.go:disabled { opacity: .5; cursor: progress; }
         </div>
         <label class="check"><input type="checkbox" id="noplot"> <span data-i18n="noplot">Include layers set to not plot (AutoCAD leaves them out)</span></label>
         <label class="check"><input type="checkbox" id="frames" checked> <span data-i18n="frames">One page per drawing frame (like plotting each title block in AutoCAD)</span></label>
+        <label class="check" id="layouts-row" hidden><input type="checkbox" id="layouts"> <span data-i18n="layouts">Plot the layouts (sheets drawn on layout tabs: one page per layout, with its title block and viewports)</span></label>
         <label class="check"><input type="checkbox" id="trim" checked> <span data-i18n="trim">Ignore stray objects far from the main drawing</span></label>
       </div>
 
@@ -352,7 +353,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       h1: "DWG 图纸转 PDF", tag: "DWG · DXF → PDF · 文件只在本机浏览器里处理，不上传",
       pick: "选择或拖入图纸（可多选）", support: "支持 .dwg（R13 至最新版）和 .dxf", paper: "纸张", orient: "方向",
       auto: "自动", land: "横向", port: "纵向", color: "颜色", cColor: "彩色", cMono: "黑白",
-      noplot: "打印「不打印」图层（AutoCAD 默认不打）", trim: "忽略离主图很远的零散对象", frames: "按图框分页（每个图框一页，和 AutoCAD 出图一样）", lw: "线宽", dropped: "未打印的图框外对象", mPages: "页数", pageN: "第 {n} 页", 
+      noplot: "打印「不打印」图层（AutoCAD 默认不打）", trim: "忽略离主图很远的零散对象", frames: "按图框分页（每个图框一页，和 AutoCAD 出图一样）", layouts: "按布局出图（图纸画在布局里时：每个布局一页，带图签和视口）", lw: "线宽", dropped: "未打印的图框外对象", mPages: "页数", pageN: "第 {n} 页", 
       fmt: "输出方式", fmtImg: "图片", fmtVec: "矢量", fmtHint: "矢量（默认）：线条和文字放大不糊，转得快，文件小。图片：原来的方式；图纸里有插入的照片时请选图片。", vecProg: "正在生成矢量 PDF…第 {n}/{m} 页", vec: "矢量",
       lwAuto: "自动（按图的疏密）", lw13: "0.13 mm　细", lw25: "0.25 mm　标准", lw35: "0.35 mm　粗", lw50: "0.50 mm　很粗",
       hifiLoad: "正在加载高保真渲染组件…", hifiOpen: "正在准备高保真渲染（读取图纸和字体）…", hifiPage: "正在渲染第 {n}/{m} 页…（{p}%）", hifiProg: "正在生成 PDF…（{p}%）", hifiLines: "正在渲染线条…（{p}%）", hifiText: "正在渲染文字…（{p}%）", hifi: "高保真", vecFallback: "高保真渲染失败，已自动改用矢量方式，中文可能显示不正常",
@@ -424,7 +425,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       h1: "DWG to PDF", tag: "DWG · DXF → PDF · Files stay in your browser, nothing is uploaded",
       pick: "Choose or drop drawings (one or many)", support: ".dwg (R13 to latest) and .dxf", paper: "Sheet size", orient: "Orientation",
       auto: "Auto", land: "Landscape", port: "Portrait", color: "Color", cColor: "Color", cMono: "Black & white",
-      noplot: "Include layers set to not plot (AutoCAD leaves them out)", trim: "Ignore stray objects far from the main drawing", frames: "One page per drawing frame (like plotting each title block in AutoCAD)", lw: "Line weight", dropped: "Objects outside frames left off", mPages: "Pages", pageN: "Page {n}", 
+      noplot: "Include layers set to not plot (AutoCAD leaves them out)", trim: "Ignore stray objects far from the main drawing", frames: "One page per drawing frame (like plotting each title block in AutoCAD)", layouts: "Plot the layouts (sheets drawn on layout tabs: one page per layout, with its title block and viewports)", lw: "Line weight", dropped: "Objects outside frames left off", mPages: "Pages", pageN: "Page {n}", 
       fmt: "Output", fmtImg: "Image", fmtVec: "Vector", fmtHint: "Vector (default): lines and text stay sharp at any zoom, faster, smaller files. Image: the original method; choose it if the drawing contains inserted photos.", vecProg: "Creating vector PDF… page {n} of {m}", vec: "vector",
       lwAuto: "Auto (by drawing density)", lw13: "0.13 mm  fine", lw25: "0.25 mm  standard", lw35: "0.35 mm  bold", lw50: "0.50 mm  heavy",
       hifiLoad: "Loading the high-fidelity renderer…", hifiOpen: "Preparing high-fidelity render (reading drawing and fonts)…", hifiPage: "Rendering page {n} of {m}… ({p}%)", hifiProg: "Creating PDF… ({p}%)", hifiLines: "Rendering linework… ({p}%)", hifiText: "Rendering text… ({p}%)", hifi: "high fidelity", vecFallback: "high-fidelity rendering failed, so vector output was used; Chinese text may not display correctly",
@@ -596,7 +597,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
     const tally = (list) => { for (const e of list || []) if (e && e.type === "INSERT") uses.set(e.name, (uses.get(e.name) || 0) + Math.max(1, (e.columnCount || 1) * (e.rowCount || 1))); };
     tally(model.entities);
     for (const n in model.blocks || {}) tally(model.blocks[n].entities);
-    const defs = new Map(); let defsSvg = "";
+    const defs = new Map(); let defsSvg = "", vpN = 0;
     const shared = (blk, name, col, make) => {
       if ((uses.get(name) || 0) < 2 || (blk.entities || []).length < 40) return null;
       const key = name + "|" + col;
@@ -729,6 +730,20 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
           }
           for (const a of e.attribs || []) out += ent(a, col, depth + 1);   // attributes sit in world coordinates
           return out;
+        }
+        case "VPVIEW": {
+          // A layout viewport: the part of model space it shows (see clipModel), scaled to the sheet
+          // and clipped to the viewport.
+          count--;
+          const id = "vpc" + (vpN++), k = e.h / e.vh;
+          defsSvg += `<clipPath id="${id}"><rect x="${e.px - e.w / 2}" y="${e.py - e.h / 2}" width="${e.w}" height="${e.h}"/></clipPath>`;
+          let inner = "";
+          for (const it of e.items) {
+            const [a, b, c2, d2, ex, ey] = it.m, kk = Math.sqrt(Math.abs(a * d2 - b * c2)) || 1;
+            const body = it.list.map(x => ent(x, it.col, depth + 1)).join("");
+            if (body) inner += `<g transform="matrix(${a} ${b} ${c2} ${d2} ${ex} ${ey})" data-k="${kk}">${body}</g>`;
+          }
+          return `<g clip-path="url(#${id})"><g transform="translate(${e.px} ${e.py}) scale(${k}) translate(${-e.mx} ${-e.my})" data-k="${k}">${inner}</g></g>`;
         }
         default: count--; return "";   // XLINE, RAY, POINT, VIEWPORT, WIPEOUT, ATTDEF … are not plotted
       }
@@ -914,7 +929,151 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       else blocks[b.name] = { position: b.basePoint, entities: ents };
     }
     if (!model) model = (db.entities || []).filter(e => !/^\*paper_space/i.test(e.ownerBlockRecordSoftId || "")).map(normDwg).filter(Boolean);
-    return renderModel({ layers, blocks, entities: model });
+    const r = renderModel({ layers, blocks, entities: model });
+    const layouts = layoutsOf(db);
+    if (layouts.length) {
+      r.boxes = measureBoxes(r.content);
+      Object.assign(r, composeLayouts(layouts, { layers, blocks, model }, r.boxes));
+      r.layoutDefault = !!(db.header && db.header.TILEMODE === 0);
+    }
+    return r;
+  }
+
+  // ---------- Paper-space layouts ----------
+  // Sheets drawn on layout tabs: the title block and notes sit in the layout, the drawing is what
+  // its viewports show of model space. Each layout with something on it becomes one page.
+  function layoutsOf(db) {
+    const brs = {};
+    for (const b of (db.tables && db.tables.BLOCK_RECORD && db.tables.BLOCK_RECORD.entries) || []) if (b && b.handle) brs[b.handle] = b;
+    const layerName = {};
+    for (const l of (db.tables && db.tables.LAYER && db.tables.LAYER.entries) || []) if (l && l.handle) layerName[l.handle] = l.name;
+    const out = [];
+    for (const lo of (db.objects && db.objects.LAYOUT) || []) {
+      if (!lo || /^model$/i.test(lo.layoutName || "")) continue;
+      const br = brs[lo.paperSpaceTableId];
+      if (!br || !/^\*paper_space/i.test(br.name || "")) continue;
+      const vps = []; let other = 0;
+      for (const e of br.entities || []) {
+        if (!e || e.isVisible === false) continue;
+        if (e.type !== "VIEWPORT") { other++; continue; }
+        // The layout's own overall viewport is not a view of the drawing; nor is one switched off.
+        if (e.handle === lo.viewportId || e.viewportId === 1 || e.status === 0 || (e.statusBitFlags & 131072)) continue;
+        const c = e.viewportCenter, d = e.displayCenter, tg = e.targetPoint || { x: 0, y: 0 };
+        if (!c || !d || !(e.width > 0 && e.height > 0 && e.viewHeight > 0)) continue;
+        // Layers frozen in this viewport only (VP freeze) stay out of it.
+        const hide = (e.frozenLayerIds || []).map(h => layerName[h]).filter(Boolean);
+        vps.push({ cx: c.x, cy: c.y, w: e.width, h: e.height, mx: d.x + (tg.x || 0), my: d.y + (tg.y || 0), vh: e.viewHeight, hide });
+      }
+      if (vps.length || other) out.push({ name: lo.layoutName, tab: lo.tabOrder || 0, block: br.name, vps });
+    }
+    return out.sort((a, b) => a.tab - b.tab);
+  }
+  // The model-space objects a viewport window shows, for the preview. Blocks wholly inside the
+  // window are kept whole, blocks that cross its edge are opened up, and everything outside is
+  // dropped, so a sheet showing a corner of a large plan does not copy the whole plan. Returns
+  // [{ m: affine [a b c d e f] to model space, col: inherited colour, list: objects }].
+  function clipModel(model, blocks, win, hide, layers) {
+    const mul = (p, q) => [p[0] * q[0] + p[2] * q[1], p[1] * q[0] + p[3] * q[1], p[0] * q[2] + p[2] * q[3], p[1] * q[2] + p[3] * q[3], p[0] * q[4] + p[2] * q[5] + p[4], p[1] * q[4] + p[3] * q[5] + p[5]];
+    const I = [1, 0, 0, 1, 0, 0];
+    const insM = (e, blk, i, j) => {
+      const bp = blk.position || { x: 0, y: 0 }, pos = e.position || { x: 0, y: 0 };
+      const r = (e.rotation || 0) * Math.PI / 180, sx = e.xScale || 1, sy = e.yScale || 1, cs = Math.cos(r), sn = Math.sin(r);
+      const tx = pos.x + j * (e.columnSpacing || 0), ty = pos.y + i * (e.rowSpacing || 0);
+      return mul([cs * sx, sn * sx, -sn * sy, cs * sy, tx, ty], [1, 0, 0, 1, -bp.x, -bp.y]);
+    };
+    const boxOf = (b, M) => {
+      if (!b) return null;
+      const pts = [[b.x0, b.y0], [b.x1, b.y0], [b.x0, b.y1], [b.x1, b.y1]].map(([x, y]) => [M[0] * x + M[2] * y + M[4], M[1] * x + M[3] * y + M[5]]);
+      return { x0: Math.min(...pts.map(p => p[0])), x1: Math.max(...pts.map(p => p[0])), y0: Math.min(...pts.map(p => p[1])), y1: Math.max(...pts.map(p => p[1])) };
+    };
+    const local = new Map();
+    function ebox(e, depth) {                       // an object's box in its own coordinates
+      let b = null;
+      const add = (x, y, r) => { if (!isFinite(x) || !isFinite(y)) return; r = r || 0; if (!b) b = { x0: x - r, x1: x + r, y0: y - r, y1: y + r }; else { b.x0 = Math.min(b.x0, x - r); b.x1 = Math.max(b.x1, x + r); b.y0 = Math.min(b.y0, y - r); b.y1 = Math.max(b.y1, y + r); } };
+      switch (e.type) {
+        case "INSERT": {
+          const blk = blocks[e.name], bb = blk && depth < 12 ? bbox(blk, depth + 1) : null;
+          if (bb) for (let i = 0; i < Math.max(1, e.rowCount || 1); i += Math.max(1, (e.rowCount || 1) - 1)) for (let j = 0; j < Math.max(1, e.columnCount || 1); j += Math.max(1, (e.columnCount || 1) - 1)) {
+            const q = boxOf(bb, insM(e, blk, i, j)); add(q.x0, q.y0); add(q.x1, q.y1);
+          }
+          for (const a of e.attribs || []) { const q = ebox(a, depth + 1); if (q) { add(q.x0, q.y0); add(q.x1, q.y1); } }
+          break;
+        }
+        case "CIRCLE": case "ARC": add(e.center.x, e.center.y, e.radius); break;
+        case "ELLIPSE": add(e.center.x, e.center.y, Math.hypot(e.majorAxisEndPoint.x, e.majorAxisEndPoint.y)); break;
+        case "TEXT": case "MTEXT": {
+          const p = e.position || e.startPoint || e.endPoint; if (!p) break;
+          const h = e.textHeight || e.height || 2.5, n = String(e.text || "").length;
+          add(p.x, p.y, Math.max(e.width || 0, Math.min(n, 400) * h) + h * 2);
+          break;
+        }
+        case "HATCH": for (const pp of e.paths || []) for (const q of pp) add(q.x, q.y); break;
+        default: for (const q of e.vertices || e.points || e.controlPoints || e.fitPoints || []) if (q) add(q.x, q.y);
+      }
+      return b;
+    }
+    function bbox(blk, depth) {
+      if (local.has(blk)) return local.get(blk);
+      local.set(blk, null);
+      let b = null;
+      for (const e of blk.entities || []) { const q = ebox(e, depth); if (q) b = b ? { x0: Math.min(b.x0, q.x0), x1: Math.max(b.x1, q.x1), y0: Math.min(b.y0, q.y0), y1: Math.max(b.y1, q.y1) } : q; }
+      local.set(blk, b);
+      return b;
+    }
+    const hits = (q) => q && q.x1 >= win.x0 && q.x0 <= win.x1 && q.y1 >= win.y0 && q.y0 <= win.y1;
+    const inside = (q) => q && q.x0 >= win.x0 && q.x1 <= win.x1 && q.y0 >= win.y0 && q.y1 <= win.y1;
+    const out = [];
+    let cur = null;
+    const keep = (M, col, e) => { if (!cur || cur.m !== M) out.push(cur = { m: M, col, list: [] }); cur.list.push(e); };
+    (function walk(list, M, col, depth) {
+      for (const e of list || []) {
+        if (!e || (hide.size && hide.has(e.layer))) continue;
+        const q = boxOf(ebox(e, depth), M);
+        if (!hits(q)) continue;
+        const blk = e.type === "INSERT" && blocks[e.name];
+        if (blk && !inside(q) && depth < 12 && !(e.columnCount > 1 || e.rowCount > 1)) {
+          // Crosses the window edge: open it up and keep what lies inside.
+          // The colour BYBLOCK objects inside take, as renderModel works it out for an insert.
+          const L = layers && layers[e.layer], lc = L && L.color != null ? L.color : 0xFFFFFF;
+          const c = e.colorIndex === 0 ? col : (e.colorIndex === 256 || e.colorIndex == null) ? (e.trueColor != null ? e.trueColor : lc) : (e.color != null ? e.color : aciRgb(e.colorIndex));
+          walk(blk.entities, mul(M, insM(e, blk, 0, 0)), c, depth + 1);
+          if (e.attribs && e.attribs.length) keep(M, col, Object.assign({}, e, { name: "", attribs: e.attribs }));
+        } else keep(M, col, e);
+      }
+    })(model, I, null, 0);
+    return out;
+  }
+  // Lays the layouts out side by side to the right of the model-space drawing (the high-fidelity
+  // renderer inserts them at the same places) and builds their preview and pages.
+  function composeLayouts(layouts, m, modelBoxes) {
+    let x0 = Infinity, x1 = -Infinity;
+    for (const b of modelBoxes || []) { x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); }
+    if (!isFinite(x0)) { x0 = 0; x1 = 0; }
+    let cursor = x1 + Math.max(1000, (x1 - x0) * 0.1);
+    const blocks = m.blocks;
+    const ents = [], pages = [];
+    for (const L of layouts) {
+      const ins = { type: "INSERT", layer: "0", name: L.block, position: { x: 0, y: 0 }, xScale: 1, yScale: 1, rotation: 0 };
+      // Size of the sheet: what the layout holds plus its viewports (preview coordinates: y down).
+      let bx = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+      const grow = (a, b, c, d) => { bx.x0 = Math.min(bx.x0, a); bx.y0 = Math.min(bx.y0, b); bx.x1 = Math.max(bx.x1, c); bx.y1 = Math.max(bx.y1, d); };
+      const own = renderModel({ layers: m.layers, blocks: m.blocks, entities: [ins] });
+      if (own.count) { try { for (const b of measureBoxes(own.content)) grow(b.x0, b.y0, b.x1, b.y1); } catch (e) { /* only viewports */ } }
+      for (const v of L.vps) grow(v.cx - v.w / 2, -(v.cy + v.h / 2), v.cx + v.w / 2, -(v.cy - v.h / 2));
+      if (!isFinite(bx.x0) || !(bx.x1 > bx.x0) || !(bx.y1 > bx.y0)) continue;
+      const at = { x: cursor - bx.x0, y: 0 };
+      for (const v of L.vps) {
+        const vw = v.vh * v.w / v.h;
+        const items = clipModel(m.model, m.blocks, { x0: v.mx - vw / 2, x1: v.mx + vw / 2, y0: v.my - v.vh / 2, y1: v.my + v.vh / 2 }, new Set(v.hide || []), m.layers);
+        ents.push({ type: "VPVIEW", layer: "0", px: at.x + v.cx, py: at.y + v.cy, w: v.w, h: v.h, mx: v.mx, my: v.my, vh: v.vh, items });
+      }
+      ents.push(Object.assign({}, ins, { position: at }));
+      pages.push({ vb: { x: at.x + bx.x0, y: bx.y0, w: bx.x1 - bx.x0, h: bx.y1 - bx.y0 }, layout: { name: L.name, block: L.block, at, vps: L.vps } });
+      cursor += (bx.x1 - bx.x0) * 1.1;
+    }
+    if (!pages.length) return {};
+    const r = renderModel({ layers: m.layers, blocks, entities: ents });
+    return { layoutContent: r.content, layoutPages: pages, layoutLayers: r.layers };
   }
 
   // ---------- sheet composition ----------
@@ -1105,6 +1264,11 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
     return pagesBox.map((g, i) => ({ vb: { x: g.x0, y: g.y0, w: g.x1 - g.x0, h: g.y1 - g.y0 }, outside: i === 0 ? outside : 0 }));
   }
   function applyFrame() {
+    if (state.useLayouts && state.layoutPages) {
+      state.pages = state.layoutPages.map(p => ({ vb: p.vb, layout: p.layout }));
+      state.dropped = 0; state.vb = state.pages[0].vb;
+      return;
+    }
     const frames = $("frames").checked ? findFrames(state.boxes) : [];
     if (frames.length) {
       state.pages = frames.map(f => ({ vb: f.vb }));
@@ -1115,6 +1279,14 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       state.dropped = f.dropped;
     }
     state.vb = state.pages[0].vb;
+  }
+  // Model space or the layouts, as the "plot the layouts" box says.
+  function useLayouts() {
+    state.useLayouts = !!(state.layoutPages && $("layouts").checked);
+    state.content = state.useLayouts ? state.layoutContent : state.modelContent;
+    if (state.useLayouts && state.layoutLayers) state.layers = state.layoutLayers;
+    else if (state.modelLayers) state.layers = state.modelLayers;
+    applyFrame();
   }
   function buildSheet(vb, idx) {
     vb = vb || state.vb; idx = idx || 0;
@@ -1288,9 +1460,12 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
         if (!dwgLib) showBusy(t("loadingLib"));
         r = await dwgToSvg(buf);
       }
-      Object.assign(state, r, { name: file.name, isSample: false, file });
-      state.boxes = measureBoxes(r.content);
-      applyFrame();
+      Object.assign(state, { layoutContent: null, layoutPages: null, layoutLayers: null, layoutDefault: false, boxes: null }, r, { name: file.name, isSample: false, file });
+      if (!state.boxes) state.boxes = measureBoxes(r.content);
+      state.modelContent = r.content; state.modelBoxes = state.boxes; state.modelLayers = r.layers;
+      $("layouts-row").hidden = !state.layoutPages;
+      $("layouts").checked = !!(state.layoutPages && state.layoutDefault);
+      useLayouts();
       render();
       setStatus("loaded", "ok", { n: file.name });
       hifiReady().catch(e => console.warn("hifi warm-up", e));
@@ -1307,8 +1482,8 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
 
 
   // ---------- High fidelity: mlightcad CAD viewer rendered off screen ----------
-  const HIFI_VER = "761ad095ff";   // set by tools/hifi/build.js
-  const HIFI_DATE = "2026-11-29 23:18";  // build date, shown as the version; set by tools/hifi/build.js
+  const HIFI_VER = "872f0a87a2";   // set by tools/hifi/build.js
+  const HIFI_DATE = "2026-11-30 00:03";  // build date, shown as the version; set by tools/hifi/build.js
   const HIFI_BASE = new URL("/hifi/", location.origin).href;
   const HIFI_FONTS = window.CAD2PDF_FONT_BASE || "https://cdn.jsdelivr.net/gh/mlightcad/cad-data@main/";
   let hifiLib = null, hifiDoc = null;
@@ -1475,16 +1650,31 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
   // beyond it neighbouring lines (parking stripes, hatching drawn as lines) run together.
   const LW_INK_MAX = 0.25;
   function lwFixedMm() { const v = parseFloat($("lw").value); return isFinite(v) ? v : 0.25; }
-  function pageGeom(vb) {
+  function pageGeom(vb, layout) {
     const S = sheetSizePt(vb);
     const m = 36, s = Math.min((S.w - 2 * m) / vb.w, (S.h - 2 * m) / vb.h);
     const wPt = vb.w * s, hPt = vb.h * s, x = (S.w - wPt) / 2, oy = S.h - (S.h - hPt) / 2 - hPt;
     const box = { x0: vb.x, x1: vb.x + vb.w, y0: -(vb.y + vb.h), y1: -vb.y };
-    return { S, box, ox: x, oy, s, clip: [x, oy, wPt, hPt] };
+    const g = { S, box, ox: x, oy, s, clip: [x, oy, wPt, hPt] };
+    if (layout) {
+      // A layout page: each viewport is model space at its own scale, clipped to the viewport;
+      // then the sheet itself (title block, notes) on top.
+      const cut = (a, b) => { const x0 = Math.max(a[0], b[0]), y0 = Math.max(a[1], b[1]), x1 = Math.min(a[0] + a[2], b[0] + b[2]), y1 = Math.min(a[1] + a[3], b[1] + b[3]); return [x0, y0, Math.max(0, x1 - x0), Math.max(0, y1 - y0)]; };
+      g.parts = layout.vps.map(v => {
+        const k = v.h / v.vh, vw = v.vh * v.w / v.h;
+        const X0 = (layout.at.x + v.cx - v.w / 2 - box.x0) * s + x, Y0 = (layout.at.y + v.cy - v.h / 2 - box.y0) * s + oy;
+        return { box: { x0: v.mx - vw / 2, x1: v.mx + vw / 2, y0: v.my - v.vh / 2, y1: v.my + v.vh / 2 }, s: s * k, ox: X0, oy: Y0, clip: cut([X0, Y0, v.w * s, v.h * s], g.clip), hideLayers: v.hide || [] };
+      }).filter(p => p.clip[2] > 0 && p.clip[3] > 0)
+        // Viewports that leave out the same layers one after another: each change redraws the drawing.
+        .map(p => Object.assign(p, { key: p.hideLayers.slice().sort().join("\n") }))
+        .sort((a, b) => a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
+      g.parts.push({ box, ox: x, oy, s, clip: g.clip });
+    }
+    return g;
   }
   async function pageLwMm(H, pages) {
     if ($("lw").value !== "auto") return pages.map(() => lwFixedMm());
-    const dens = await H.inkDensity(pages.map(pg => pageGeom(pg.vb)));
+    const dens = await H.inkDensity(pages.map(pg => pageGeom(pg.vb, pg.layout)));
     return dens.map(d => {
       for (const mm of LW_STEPS) if (d * (mm / 25.4 * 72) <= LW_INK_MAX) return mm;
       return LW_STEPS[LW_STEPS.length - 1];
@@ -1552,16 +1742,18 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
     setStatus(hifiLib ? "hifiOpen" : "hifiLoad");
     const H = await hifiReady();
     const mono = document.querySelector('input[name="color"]:checked').value === "mono";
+    // Layout pages: put each layout's sheet into the renderer's model space where the page expects it.
+    if (typeof H.placeLayouts === "function") await H.placeLayouts(pages.filter(p => p.layout).map(p => ({ block: p.layout.block, at: p.layout.at })));
     const lws = await pageLwMm(H, pages);
     const sheets = pages.map((pg, i) => {
-      const { S, box, ox, oy, s, clip } = pageGeom(pg.vb);
+      const { S, box, ox, oy, s, clip, parts } = pageGeom(pg.vb, pg.layout);
       const lineW = lws[i] / 25.4 * 72;
       const hatchW = Math.min(lineW, 0.18 / 25.4 * 72);
       const textW = Math.min(lineW, HIFI_TEXT_MM / 25.4 * 72);
       // Larger CAD-font lettering is plotted up to the pen width (capped at 0.25 mm), as AutoCAD does;
       // with automatic widths lettering keeps its own weight however fine the line work gets.
       const textMaxW = Math.max(textW, $("lw").value === "auto" ? 0.25 / 25.4 * 72 : Math.min(lineW, 0.25 / 25.4 * 72));
-      return { S, opt: { box, ox, oy, s, clip, lineW, hatchW, textW, textMaxW, mono } };
+      return { S, opt: { box, ox, oy, s, clip, parts, lineW, hatchW, textW, textMaxW, mono } };
     });
     const res = await H.vectorPages(sheets.map(sh => sh.opt), (n, m) => setStatus("hifiProg", "", { p: Math.round(n / m * 100) }));
     let pdf = null;
@@ -1592,6 +1784,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
     const pages = state.pages && state.pages.length ? state.pages : [{ vb: state.vb }];
     let pdf, fellBack = false;
     let vec = document.querySelector('input[name="fmt"]:checked').value === "vec";
+    if (pages.some(p => p.layout)) vec = true;   // layout pages: vector output only
     try { pdf = vec ? await makePdfVec(jsPDF, pages) : await makePdfHifi(jsPDF, pages); }
     catch (e) {
       if (vec) {
@@ -1854,6 +2047,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
   // Plot flags are applied while reading the drawing, so re-read it.
   $("noplot").addEventListener("change", () => { if (state.file) loadFile(state.file); else render(); });
   ["trim", "frames"].forEach(id => $(id).addEventListener("change", () => { if (state.boxes) { applyFrame(); render(); } }));
+  $("layouts").addEventListener("change", () => { if (state.boxes) { useLayouts(); render(); } });
   document.querySelectorAll('input[name="orient"], input[name="color"]').forEach(r => r.addEventListener("change", render));
 
   // ---------- visitor count (Vercel Web Analytics, cached by /api/stats) ----------
