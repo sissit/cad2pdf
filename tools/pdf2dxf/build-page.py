@@ -108,14 +108,15 @@ def ld_tag(lang):
     t = LD_TEXT[lang]; home, url = t['home'], t['url']
     qa = [(q, a) for (qz, az, qe, ae) in FAQ for (q, a) in [(qz, az) if lang == 'zh' else (qe, ae)]]
     g = {"@context": "https://schema.org", "@graph": [
-      {"@type": "WebSite", "@id": home + "#website", "url": home, "name": "cad2pdf", "alternateName": "5cad2pdf.com", "inLanguage": t['lang']},
+      {"@type": "WebSite", "@id": home + "#website", "url": home, "name": "cad2pdf", "alternateName": "5cad2pdf.com", "inLanguage": t['lang'], "publisher": {"@id": "https://5cad2pdf.com/#sissi"}},
+      {"@type": "Person", "@id": "https://5cad2pdf.com/#sissi", "name": "Sissi"},
       {"@type": ["WebPage", "FAQPage"], "@id": url + "#webpage", "url": url, "name": t['title'], "inLanguage": t['lang'],
        "isPartOf": {"@id": home + "#website"}, "about": {"@id": url + "#app"}, "breadcrumb": {"@id": url + "#breadcrumb"},
        "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for (q, a) in qa]},
       {"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": t['crumbs'][0], "item": home},
         {"@type": "ListItem", "position": 2, "name": t['crumbs'][1], "item": url}]},
-      {"@type": "WebApplication", "@id": url + "#app", "name": "cad2pdf PDF to DWG", "alternateName": t['alt'], "url": url,
+      {"@type": "WebApplication", "@id": url + "#app", "author": {"@id": "https://5cad2pdf.com/#sissi"}, "name": "cad2pdf PDF to DWG", "alternateName": t['alt'], "url": url,
        "description": t['desc'], "applicationCategory": "DesignApplication", "operatingSystem": "Any (web browser)", "inLanguage": t['lang'],
        "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": t['features']},
     ]}
