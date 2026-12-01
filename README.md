@@ -41,6 +41,8 @@ background after a drawing is opened.
 - `hifi/` – built high-fidelity renderer: `cadhifi.js` plus the DWG parser and MTEXT workers
 - `dwg/`, `dwg-next/` – DWG readers (LibreDWG compiled to WebAssembly); `tools/dwg/` builds them
 - `api/` – usage statistics and feedback (Vercel functions); `admin.html` shows them
+- `llms.txt` – plain-text summary of the site and its tools for AI assistants ([llmstxt.org](https://llmstxt.org) format), served at `/llms.txt` (added 2026-12-01)
+- Structured data (2026-12-01): each public page has one JSON-LD `@graph` before `</head>` (WebSite, WebPage + FAQPage, BreadcrumbList, WebApplication). Its source is `zh.html` (English made by `build-en.cjs`) and `tools/pdf2dxf/build-page.py`; keep its FAQ the same as the visible FAQ
 - `tools/hifi/` – source and build script for `hifi/`
 
 Rebuild `hifi/` after changing `tools/hifi/entry.js` or upgrading packages:

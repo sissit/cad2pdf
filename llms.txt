@@ -1,0 +1,45 @@
+# cad2pdf
+
+> cad2pdf (5cad2pdf.com) is a free online CAD converter with two tools: DWG / DXF to PDF, and PDF to DWG / DXF. Files are read and converted in your own browser and are never uploaded. No sign-up; works on computers and phones. Each tool has an English page and a Chinese page.
+
+## Tools
+
+- [DWG to PDF](https://5cad2pdf.com/): turns AutoCAD DWG (R13 to latest) and DXF drawings into PDF, one page per drawing frame, color or black & white, vector or image output
+- [DWG 转 PDF（中文）](https://5cad2pdf.com/zh/): the same DWG / DXF to PDF tool in Chinese
+- [PDF to DWG](https://5cad2pdf.com/pdf-to-dwg): turns vector PDF drawings exported from AutoCAD and similar programs back into editable DWG (AutoCAD 2000) or DXF (R12)
+- [PDF 转 DWG（中文）](https://5cad2pdf.com/zh/pdf-to-dwg): the same PDF to DWG / DXF tool in Chinese
+
+## How it works: DWG to PDF
+
+- Choose or drop one or many .dwg / .dxf files, check the preview, choose the sheet size, orientation and color, then click "Create PDF". The PDF downloads straight to your computer or phone.
+- Sheet sizes: 24 × 36 in (ARCH D), 36 × 48 in (ARCH E), 18 × 24 in (ARCH C), 11 × 17 in (Tabloid), 8.5 × 11 in (Letter), A1 594 × 841 mm, A3 297 × 420 mm. Orientation: auto, landscape or portrait.
+- One page per drawing frame, like plotting each title block in AutoCAD; or plot the layouts (one page per layout, with its title block and viewports).
+- Output: Vector (default; lines and text stay sharp at any zoom, smaller files) or Image (a high-resolution picture; for drawings with inserted photos). Line weight: auto, 0.13, 0.25, 0.35 or 0.50 mm.
+- Layers set to not plot, frozen layers and layers turned off are left out by default, as in AutoCAD plotting; an option includes layers set to not plot.
+- Several files at once: one PDF per drawing in a ZIP, or all merged into one PDF. A file that can't be converted is skipped and marked.
+- The drawing is centered on the sheet with a 0.5 in margin. The first DWG loads an 11 MB reader.
+- Fonts the computer doesn't have are replaced with look-alike fonts; Chinese text displays normally.
+
+## How it works: PDF to DWG
+
+- Choose or drop one or many PDFs; the preview shows the lines and text that will come across. Choose the format (DWG or DXF), units (inches or millimeters) and drawing scale, then click "Create DWG".
+- Vector PDFs exported or printed from AutoCAD, Revit and similar programs work best. Scans and photos are pictures with no lines in them, so they can't be converted.
+- The drawing contains lines and polylines, dashed lines, colors, outlines of filled areas (layer PDF_FILL) and editable text (layer PDF_TEXT). Original layers, blocks and dimension objects aren't stored in a PDF and can't be recovered; pictures are not converted.
+- A PDF records only paper size. By default the drawing is at paper size (1:1); pick the scale shown on the sheet (architectural, engineering or metric) to get true dimensions.
+- DWG is AutoCAD 2000 format (opens in AutoCAD 2000 through the latest version, BricsCAD and DWG TrueView). DXF is R12, read by almost every CAD program.
+- A multi-page PDF gives one file per page, packed in a ZIP, or one file.
+
+## Limits
+
+- DWG to PDF reads DWG files from AutoCAD R13 up to the latest release, and DXF files. A few DWG files can't be read; saving the drawing as DXF in AutoCAD and converting that gives the same result.
+- PDF to DWG cannot convert scans or photos. Some PDFs store text as outlines (it comes across as lines), and a few use font encodings that come out garbled.
+
+## Privacy
+
+- Drawings and PDFs are read and converted only in your own browser and never pass through a server.
+- The feedback form needs no sign-in; contact details are optional. Attaching the current settings (file name, sheet, output type) is optional and does not include the drawing itself.
+
+## Contact
+
+- [Feedback form](https://5cad2pdf.com/#fb-h): report a conversion that looks wrong or suggest a feature
+- Email: tangye@gmail.com (the site offers to look at DWG files that won't open or convert)

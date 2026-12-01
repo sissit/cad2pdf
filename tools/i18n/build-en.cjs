@@ -26,17 +26,40 @@ s = s.replace(/<meta property="og:description" content="[^"]*">/, '<meta propert
 must('<meta property="og:locale" content="zh_CN">\n<meta property="og:locale:alternate" content="en_US">', '<meta property="og:locale" content="en_US">\n<meta property="og:locale:alternate" content="zh_CN">');
 s = s.replace(/<meta property="og:image:alt" content="[^"]*">/, '<meta property="og:image:alt" content="DWG to PDF converter · 5cad2pdf.com">');
 s = s.replace(/<title>[^<]*<\/title>/, `<title>${esc(en.docTitle)}</title>`);
-s = s.replace('"alternateName":"DWG 转 PDF"', '"alternateName":"DWG to PDF"').replace('"inLanguage":["zh-CN","en"]', '"inLanguage":"en"');
-// FAQ structured data: the same questions, in English
-s = s.replace(/<script type="application\/ld\+json">(\{"@context": "https:\/\/schema.org", "@type": "FAQPage".*?)<\/script>/s, (m, j) => {
-  const d = JSON.parse(j);
-  for (const q of d.mainEntity) {
-    const k = Object.keys(zh).find(k => /^q\d+$/.test(k) && zh[k] === q.name);
-    if (!k) throw new Error("FAQ question without English: " + q.name);
-    q.name = en[k]; q.acceptedAnswer.text = en["a" + k.slice(1)];
+// Structured data (one JSON-LD @graph): the same graph at the English addresses, in English; FAQ questions from STR
+let ld = 0;
+s = s.replace(/<script type="application\/ld\+json">(\{"@context":"https:\/\/schema.org","@graph".*?)<\/script>/s, (m, j) => {
+  ld++;
+  const d = JSON.parse(j.split("https://5cad2pdf.com/zh/").join("https://5cad2pdf.com/"));
+  for (const n of d["@graph"]) {
+    const t = [].concat(n["@type"]);
+    if (n.inLanguage) n.inLanguage = "en";
+    if (t.includes("WebPage")) {
+      n.name = en.docTitle;
+      for (const q of n.mainEntity || []) {
+        const k = Object.keys(zh).find(k => /^q\d+$/.test(k) && zh[k] === q.name);
+        if (!k) throw new Error("FAQ question without English: " + q.name);
+        q.name = en[k]; q.acceptedAnswer.text = en["a" + k.slice(1)];
+      }
+    }
+    if (t.includes("BreadcrumbList")) n.itemListElement[0].name = "DWG to PDF";
+    if (t.includes("WebApplication")) Object.assign(n, {
+      alternateName: "DWG to PDF",
+      description: "Free in-browser converter from AutoCAD DWG and DXF drawings to PDF. Pages per drawing frame, color or black and white, vector output. Files are not uploaded.",
+      featureList: [
+        "DWG (R13 to latest) and DXF to PDF",
+        "Sheet sizes: 24 × 36 in (ARCH D), 36 × 48 in (ARCH E), 18 × 24 in (ARCH C), 11 × 17 in (Tabloid), 8.5 × 11 in (Letter), A1, A3",
+        "One page per drawing frame (like plotting each title block in AutoCAD)",
+        "Plot the layouts: one page per layout, with its title block and viewports",
+        "Color or black & white",
+        "Vector or image output",
+        "Several files at once: one PDF each (ZIP) or merged into one PDF",
+        "Files stay in your browser, nothing is uploaded"],
+    });
   }
   return '<script type="application/ld+json">' + JSON.stringify(d) + "</script>";
 });
+if (ld !== 1) throw new Error("JSON-LD @graph block not found in zh.html");
 
 // <body>: every translated element gets its English text
 let n = 0;

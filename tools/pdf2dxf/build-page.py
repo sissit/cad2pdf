@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds pdf-to-dxf.html from tools/pdf2dxf/page.tpl.html: copies the main page's CSS so the two
-pages look the same, and fills in the UI strings and FAQ (visible HTML + FAQPage JSON-LD).
+pages look the same, and fills in the UI strings and FAQ (visible HTML + the JSON-LD @graph).
 Run from the repo root: python3 tools/pdf2dxf/build-page.py"""
 import json, re, os
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -81,11 +81,48 @@ faq_html = []
 for i, (qz, az, qe, ae) in enumerate(FAQ):
     zh[f'q{i}'] = qz; zh[f'a{i}'] = az; en[f'q{i}'] = qe; en[f'a{i}'] = ae
     faq_html.append(f'    <details><summary data-i18n="q{i}">{qz}</summary><p data-i18n="a{i}">{az}</p></details>')
-ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-    {"@type": "Question", "name": qz, "acceptedAnswer": {"@type": "Answer", "text": az}} for (qz, az, _, _) in FAQ]}
+# Structured data: one JSON-LD @graph per page (WebSite, WebPage + FAQPage, BreadcrumbList, WebApplication)
+LD_TEXT = {
+ 'zh': dict(lang='zh-CN', home='https://5cad2pdf.com/zh/', url='https://5cad2pdf.com/zh/pdf-to-dwg', crumbs=('DWG 转 PDF', 'PDF 转 DWG'),
+   alt='PDF 转 DWG', title=zh['title'],
+   desc='5cad2pdf 的 PDF 转 DWG 是免费的在线工具：把从 CAD 导出的 PDF 图纸还原成 AutoCAD 能编辑的 DWG 或 DXF，线条、虚线、颜色和文字都保留，可以按图纸比例还原实际尺寸。文件只在本机浏览器里处理，不上传。',
+   features=['矢量 PDF 转 DWG（AutoCAD 2000 格式）或 DXF（R12 格式）',
+             '保留线条和多段线、虚线、颜色、填充区域的外轮廓和可编辑的文字',
+             '单位：英寸或毫米',
+             '可按图纸比例还原实际尺寸（建筑（英制）、工程（英制）、公制比例）',
+             '多页 PDF：每页一个文件或合成一个文件',
+             '可一次选择多个 PDF',
+             '文件只在本机浏览器里处理，不上传']),
+ 'en': dict(lang='en', home='https://5cad2pdf.com/', url='https://5cad2pdf.com/pdf-to-dwg', crumbs=('DWG to PDF', 'PDF to DWG'),
+   alt='PDF to DWG', title=en['title'],
+   desc='Free in-browser converter from vector PDF drawings to DWG (AutoCAD 2000) and DXF. Lines, dashes, colors and text are kept; drawing scale can be restored. Files are not uploaded.',
+   features=['Vector PDF to DWG (AutoCAD 2000) or DXF (R12)',
+             'Keeps lines and polylines, dashed lines, colors, outlines of filled areas and editable text',
+             'Units: inches or millimeters',
+             'Drawing scale can be restored (architectural, engineering and metric scales)',
+             'Multi-page PDF: one file per page or one file',
+             'Choose one or many PDFs at once',
+             'Files stay in your browser, nothing is uploaded']),
+}
+def ld_tag(lang):
+    t = LD_TEXT[lang]; home, url = t['home'], t['url']
+    qa = [(q, a) for (qz, az, qe, ae) in FAQ for (q, a) in [(qz, az) if lang == 'zh' else (qe, ae)]]
+    g = {"@context": "https://schema.org", "@graph": [
+      {"@type": "WebSite", "@id": home + "#website", "url": home, "name": "cad2pdf", "alternateName": "5cad2pdf.com", "inLanguage": t['lang']},
+      {"@type": ["WebPage", "FAQPage"], "@id": url + "#webpage", "url": url, "name": t['title'], "inLanguage": t['lang'],
+       "isPartOf": {"@id": home + "#website"}, "about": {"@id": url + "#app"}, "breadcrumb": {"@id": url + "#breadcrumb"},
+       "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for (q, a) in qa]},
+      {"@type": "BreadcrumbList", "@id": url + "#breadcrumb", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": t['crumbs'][0], "item": home},
+        {"@type": "ListItem", "position": 2, "name": t['crumbs'][1], "item": url}]},
+      {"@type": "WebApplication", "@id": url + "#app", "name": "cad2pdf PDF to DWG", "alternateName": t['alt'], "url": url,
+       "description": t['desc'], "applicationCategory": "DesignApplication", "operatingSystem": "Any (web browser)", "inLanguage": t['lang'],
+       "isAccessibleForFree": True, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": t['features']},
+    ]}
+    return '<script type="application/ld+json">' + json.dumps(g, ensure_ascii=False, separators=(',', ':')) + '</script>'
 tpl = open(os.path.join(ROOT, 'tools/pdf2dxf/page.tpl.html'), encoding='utf-8').read()
 out = (tpl.replace('%%CSS%%', css).replace('%%TABCSS%%', tabcss)
-       .replace('%%FAQLD%%', '<script type="application/ld+json">' + json.dumps(ld, ensure_ascii=False) + '</script>')
+       .replace('%%LD%%', ld_tag('zh'))
        .replace('%%FAQ%%', '\n'.join(faq_html))
        .replace('%%STR%%', json.dumps({"zh": zh, "en": en}, ensure_ascii=False)))
 out = out.replace('<p class="about-lead" data-i18n="aboutP"></p>', f'<p class="about-lead" data-i18n="aboutP">{zh["aboutP"]}</p>')
@@ -104,16 +141,12 @@ must('<html lang="zh-CN">', '<html lang="en">')
 e = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="' + H.escape("Free online PDF to DWG converter: turn PDF drawings exported from AutoCAD back into editable DWG (AutoCAD 2000) or DXF. Lines, dashes, colors and text are kept and the drawing scale can be restored. Runs in your browser; nothing is uploaded.") + '">', e)
 must('<link rel="canonical" href="https://5cad2pdf.com/zh/pdf-to-dwg">', '<link rel="canonical" href="https://5cad2pdf.com/pdf-to-dwg">')
 must('<meta property="og:url" content="https://5cad2pdf.com/zh/pdf-to-dwg">', '<meta property="og:url" content="https://5cad2pdf.com/pdf-to-dwg">')
-e = e.replace('"url":"https://5cad2pdf.com/zh/pdf-to-dwg"', '"url":"https://5cad2pdf.com/pdf-to-dwg"')
+must(ld_tag('zh'), ld_tag('en'))
 e = re.sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="PDF to DWG Converter – Free, Online · cad2pdf">', e)
 e = re.sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="Turn PDF drawings into editable DWG or DXF in your browser: lines and text kept, scale restored, nothing uploaded.">', e)
 must('<meta property="og:locale" content="zh_CN">\n<meta property="og:locale:alternate" content="en_US">', '<meta property="og:locale" content="en_US">\n<meta property="og:locale:alternate" content="zh_CN">')
 e = re.sub(r'<meta property="og:image:alt" content="[^"]*">', '<meta property="og:image:alt" content="PDF to DWG converter · 5cad2pdf.com">', e)
 e = re.sub(r'<title>[^<]*</title>', '<title>' + H.escape(en['title']) + '</title>', e)
-e = e.replace('"alternateName":"PDF 转 DWG"', '"alternateName":"PDF to DWG"').replace('"inLanguage":["zh-CN","en"]', '"inLanguage":"en"')
-ld_en = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-    {"@type": "Question", "name": qe, "acceptedAnswer": {"@type": "Answer", "text": ae}} for (_, _, qe, ae) in FAQ]}
-e = re.sub(r'<script type="application/ld\+json">\{"@context": "https://schema.org", "@type": "FAQPage".*?</script>', lambda m: '<script type="application/ld+json">' + json.dumps(ld_en, ensure_ascii=False) + '</script>', e, flags=re.S)
 cnt = [0]
 def tr(m):
     k = m.group(3)
