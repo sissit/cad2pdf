@@ -14,6 +14,7 @@
 - Choose or drop one or many .dwg / .dxf files, check the preview, choose the sheet size, orientation and color, then click "Create PDF". The PDF downloads straight to your computer or phone.
 - Sheet sizes: 24 × 36 in (ARCH D), 36 × 48 in (ARCH E), 18 × 24 in (ARCH C), 11 × 17 in (Tabloid), 8.5 × 11 in (Letter), A1 594 × 841 mm, A3 297 × 420 mm. Orientation: auto, landscape or portrait.
 - One page per drawing frame, like plotting each title block in AutoCAD; or plot the layouts (one page per layout, with its title block and viewports).
+- Select print area: box any part of the drawing; each box prints as one page (like AutoCAD's "Window" plot).
 - Output: Vector (default; lines and text stay sharp at any zoom, smaller files) or Image (a high-resolution picture; for drawings with inserted photos). Line weight: auto, 0.13, 0.25, 0.35 or 0.50 mm.
 - Layers set to not plot, frozen layers and layers turned off are left out by default, as in AutoCAD plotting; an option includes layers set to not plot.
 - Several files at once: one PDF per drawing in a ZIP, or all merged into one PDF. A file that can't be converted is skipped and marked.

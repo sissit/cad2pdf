@@ -145,6 +145,19 @@ button.go:disabled { opacity: .5; cursor: progress; }
 .meta > span { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }   /* a long file name wraps instead of widening the page */
 .sheetbox { background: color-mix(in srgb, var(--ink) 6%, var(--bg)); border-radius: 6px; padding: 18px; display: grid; place-items: center; min-height: 260px; }
 .sheets { display: grid; gap: 16px; width: 100%; justify-items: center; position: relative; }
+.wintools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .85rem; }
+.winbtn, .pickbar button { font: inherit; font-size: .85rem; padding: 5px 12px; border: 1px solid var(--rule); border-radius: 4px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.winbtn:hover, .pickbar button:hover { border-color: var(--accent); }
+.winnote { color: var(--muted); font-family: var(--mono); font-size: .78rem; }
+.winlink { font: inherit; font-size: .8rem; background: none; border: 0; padding: 0; color: var(--accent); text-decoration: underline; cursor: pointer; }
+.picker { display: grid; gap: 8px; }
+.pickbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pickbar button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.pickbar .pk-done { margin-left: auto; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.pk-hint { color: var(--muted); font-size: .8rem; flex: 1 1 220px; }
+.pickview { background: color-mix(in srgb, var(--ink) 6%, var(--bg)); border-radius: 6px; padding: 8px; }
+.pickview svg { display: block; width: 100%; height: min(70vh, 720px); background: #fff; touch-action: none; cursor: crosshair; user-select: none; }
+.pickview .wl { cursor: pointer; }
 .pagecap { font-family: var(--mono); font-size: .75rem; color: var(--muted); justify-self: start; }
 .sheet { width: 100%; max-width: 100%; background: var(--sheet); box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 8px 24px rgba(0,0,0,.10); position: relative; }
 .sheet svg { display: block; width: 100%; height: auto; }
@@ -167,7 +180,7 @@ button.go:disabled { opacity: .5; cursor: progress; }
 </style>
 
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://5cad2pdf.com/zh/#website","url":"https://5cad2pdf.com/zh/","name":"cad2pdf","alternateName":"5cad2pdf.com","inLanguage":"zh-CN","publisher":{"@id":"https://5cad2pdf.com/#sissi"}},{"@type":["WebPage","FAQPage"],"@id":"https://5cad2pdf.com/zh/#webpage","url":"https://5cad2pdf.com/zh/","name":"DWG 转 PDF 在线免费转换 · DWG/DXF to PDF Converter | cad2pdf","inLanguage":"zh-CN","isPartOf":{"@id":"https://5cad2pdf.com/zh/#website"},"about":{"@id":"https://5cad2pdf.com/zh/#app"},"breadcrumb":{"@id":"https://5cad2pdf.com/zh/#breadcrumb"},"mainEntity":[{"@type":"Question","name":"怎么把 DWG 转成 PDF？","acceptedAnswer":{"@type":"Answer","text":"点「选择或拖入图纸」，选好 .dwg 或 .dxf 文件，看一眼右边的预览，选纸张大小、方向和彩色或黑白，再点「生成 PDF」。PDF 会直接下载到你的电脑或手机。"}},{"@type":"Question","name":"支持哪些 AutoCAD 版本？","acceptedAnswer":{"@type":"Answer","text":"支持 AutoCAD R13 到最新版（包括 2019–2026）画的 DWG 文件，以及 DXF 文件。AutoCAD 2018 以后各版本用的都是同一种「2018 格式」DWG，直接上传就能转，不用另存。"}},{"@type":"Question","name":"图纸会上传到服务器吗？","acceptedAnswer":{"@type":"Answer","text":"不会。图纸只在你自己的浏览器里读取和转换，不经过任何服务器，适合有保密要求的图纸。"}},{"@type":"Question","name":"一个文件里有多个图框怎么办？","acceptedAnswer":{"@type":"Answer","text":"默认按图框分页：每个图框生成一页，和在 AutoCAD 里逐个打印图框一样。也可以取消勾选，把整张图放在一页。"}},{"@type":"Question","name":"能一次转换多个文件吗？","acceptedAnswer":{"@type":"Answer","text":"可以。选择文件时一次选多个，或一次拖入多个 .dwg / .dxf，再点「生成 PDF」。所有文件按当前的纸张、方向、颜色和线宽设置逐个转换，可以选「每张一个 PDF」打包成 ZIP 下载，或「合并成一个 PDF」。某个文件转不了会跳过并标出来，不影响其他文件。勾选「选好文件后自动生成 PDF」，选完文件就直接开始转，不用再点按钮。"}},{"@type":"Question","name":"能把 PDF 转回 DWG 吗？","acceptedAnswer":{"@type":"Answer","text":"可以。点顶部的「PDF 转 DWG」，把从 AutoCAD 等软件导出的 PDF 转成 DWG 或 DXF，线条、虚线、颜色和文字都能编辑，还能按图纸比例还原实际尺寸。同样免费，文件不上传。"}},{"@type":"Question","name":"「矢量」和「图片」输出有什么区别？","acceptedAnswer":{"@type":"Answer","text":"矢量（默认）把线条和文字原样写进 PDF，放大多少倍都清楚，文件小、转得快。图片是把图纸渲染成高分辨率图像，图纸里插入了照片时请选图片。"}},{"@type":"Question","name":"不打印的图层会出现在 PDF 里吗？","acceptedAnswer":{"@type":"Answer","text":"默认不会，和 AutoCAD 打印一样：设为「不打印」、冻结或关闭的图层都不出现在 PDF 里。需要的话可以勾选「打印不打印图层」。"}},{"@type":"Question","name":"PDF 里的线条看起来很细，正常吗？","acceptedAnswer":{"@type":"Answer","text":"正常。线宽按 AutoCAD 出图习惯设置，原尺寸打印很清楚；在手机或屏幕上看整张图会显得淡，放大就清楚了。如果要缩小打印（比如 24×36 的图打在 11×17 上），在「线宽」里选 0.35 mm 会更清楚。"}},{"@type":"Question","name":"图纸里的字体电脑上没有怎么办？","acceptedAnswer":{"@type":"Answer","text":"会自动换成外形相近的字体：CAD 字体用相近的 CAD 字体，Arial、Times New Roman 这类 Windows 字体用外观一致的替代字体，中文正常显示。文字位置和大小不变，只是字形可能略有不同。"}},{"@type":"Question","name":"DWG 文件打不开或转换失败怎么办？","acceptedAnswer":{"@type":"Answer","text":"少数 DWG 文件网站读不了，可以在 AutoCAD 里「另存为」DXF 再上传，效果一样。也可以把文件发到 tangye@gmail.com，我们帮你看。"}},{"@type":"Question","name":"收费吗？需要注册吗？","acceptedAnswer":{"@type":"Answer","text":"完全免费，不用注册，打开网页就能用，电脑和手机都可以。"}}]},{"@type":"BreadcrumbList","@id":"https://5cad2pdf.com/zh/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"DWG 转 PDF","item":"https://5cad2pdf.com/zh/"}]},{"@type":"WebApplication","@id":"https://5cad2pdf.com/zh/#app","name":"cad2pdf","alternateName":"DWG 转 PDF","url":"https://5cad2pdf.com/zh/","description":"cad2pdf 是免费的在线 DWG 转 PDF 工具：把 AutoCAD DWG / DXF 图纸转成可打印的 PDF，支持 24×36、A1、A3 等纸张，按图框分页，颜色和图纸一致。文件只在本机浏览器里处理，不上传。","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["DWG（R13 至最新版）和 DXF 转 PDF","纸张：24 × 36 in (ARCH D)、36 × 48 in (ARCH E)、18 × 24 in (ARCH C)、11 × 17 in (Tabloid)、8.5 × 11 in (Letter)、A1、A3","按图框分页（每个图框一页，和 AutoCAD 出图一样）","按布局出图（每个布局一页，带图签和视口）","彩色或黑白","矢量或图片输出","批量转换：每张一个 PDF（ZIP）或合并成一个 PDF","文件只在本机浏览器里处理，不上传"],"author":{"@id":"https://5cad2pdf.com/#sissi"}},{"@type":"Person","@id":"https://5cad2pdf.com/#sissi","name":"Sissi"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://5cad2pdf.com/zh/#website","url":"https://5cad2pdf.com/zh/","name":"cad2pdf","alternateName":"5cad2pdf.com","inLanguage":"zh-CN","publisher":{"@id":"https://5cad2pdf.com/#sissi"}},{"@type":["WebPage","FAQPage"],"@id":"https://5cad2pdf.com/zh/#webpage","url":"https://5cad2pdf.com/zh/","name":"DWG 转 PDF 在线免费转换 · DWG/DXF to PDF Converter | cad2pdf","inLanguage":"zh-CN","isPartOf":{"@id":"https://5cad2pdf.com/zh/#website"},"about":{"@id":"https://5cad2pdf.com/zh/#app"},"breadcrumb":{"@id":"https://5cad2pdf.com/zh/#breadcrumb"},"mainEntity":[{"@type":"Question","name":"怎么把 DWG 转成 PDF？","acceptedAnswer":{"@type":"Answer","text":"点「选择或拖入图纸」，选好 .dwg 或 .dxf 文件，看一眼右边的预览，选纸张大小、方向和彩色或黑白，再点「生成 PDF」。PDF 会直接下载到你的电脑或手机。"}},{"@type":"Question","name":"支持哪些 AutoCAD 版本？","acceptedAnswer":{"@type":"Answer","text":"支持 AutoCAD R13 到最新版（包括 2019–2026）画的 DWG 文件，以及 DXF 文件。AutoCAD 2018 以后各版本用的都是同一种「2018 格式」DWG，直接上传就能转，不用另存。"}},{"@type":"Question","name":"图纸会上传到服务器吗？","acceptedAnswer":{"@type":"Answer","text":"不会。图纸只在你自己的浏览器里读取和转换，不经过任何服务器，适合有保密要求的图纸。"}},{"@type":"Question","name":"一个文件里有多个图框怎么办？","acceptedAnswer":{"@type":"Answer","text":"默认按图框分页：每个图框生成一页，和在 AutoCAD 里逐个打印图框一样。也可以取消勾选，把整张图放在一页。"}},{"@type":"Question","name":"能一次转换多个文件吗？","acceptedAnswer":{"@type":"Answer","text":"可以。选择文件时一次选多个，或一次拖入多个 .dwg / .dxf，再点「生成 PDF」。所有文件按当前的纸张、方向、颜色和线宽设置逐个转换，可以选「每张一个 PDF」打包成 ZIP 下载，或「合并成一个 PDF」。某个文件转不了会跳过并标出来，不影响其他文件。勾选「选好文件后自动生成 PDF」，选完文件就直接开始转，不用再点按钮。"}},{"@type":"Question","name":"能只打印图纸的一部分吗？","acceptedAnswer":{"@type":"Answer","text":"可以，和 AutoCAD 打印时选「窗口」一样。打开图纸后点预览上方的「框选打印范围」，在图上拖动画框，每个框打印成一页，可以画多个；看不清时先用「放大」框一下要看的地方。点「完成」后预览就按框选的范围分页，再生成 PDF。点「清除框选」恢复自动分页。"}},{"@type":"Question","name":"能把 PDF 转回 DWG 吗？","acceptedAnswer":{"@type":"Answer","text":"可以。点顶部的「PDF 转 DWG」，把从 AutoCAD 等软件导出的 PDF 转成 DWG 或 DXF，线条、虚线、颜色和文字都能编辑，还能按图纸比例还原实际尺寸。同样免费，文件不上传。"}},{"@type":"Question","name":"「矢量」和「图片」输出有什么区别？","acceptedAnswer":{"@type":"Answer","text":"矢量（默认）把线条和文字原样写进 PDF，放大多少倍都清楚，文件小、转得快。图片是把图纸渲染成高分辨率图像，图纸里插入了照片时请选图片。"}},{"@type":"Question","name":"不打印的图层会出现在 PDF 里吗？","acceptedAnswer":{"@type":"Answer","text":"默认不会，和 AutoCAD 打印一样：设为「不打印」、冻结或关闭的图层都不出现在 PDF 里。需要的话可以勾选「打印不打印图层」。"}},{"@type":"Question","name":"PDF 里的线条看起来很细，正常吗？","acceptedAnswer":{"@type":"Answer","text":"正常。线宽按 AutoCAD 出图习惯设置，原尺寸打印很清楚；在手机或屏幕上看整张图会显得淡，放大就清楚了。如果要缩小打印（比如 24×36 的图打在 11×17 上），在「线宽」里选 0.35 mm 会更清楚。"}},{"@type":"Question","name":"图纸里的字体电脑上没有怎么办？","acceptedAnswer":{"@type":"Answer","text":"会自动换成外形相近的字体：CAD 字体用相近的 CAD 字体，Arial、Times New Roman 这类 Windows 字体用外观一致的替代字体，中文正常显示。文字位置和大小不变，只是字形可能略有不同。"}},{"@type":"Question","name":"DWG 文件打不开或转换失败怎么办？","acceptedAnswer":{"@type":"Answer","text":"少数 DWG 文件网站读不了，可以在 AutoCAD 里「另存为」DXF 再上传，效果一样。也可以把文件发到 tangye@gmail.com，我们帮你看。"}},{"@type":"Question","name":"收费吗？需要注册吗？","acceptedAnswer":{"@type":"Answer","text":"完全免费，不用注册，打开网页就能用，电脑和手机都可以。"}}]},{"@type":"BreadcrumbList","@id":"https://5cad2pdf.com/zh/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"DWG 转 PDF","item":"https://5cad2pdf.com/zh/"}]},{"@type":"WebApplication","@id":"https://5cad2pdf.com/zh/#app","name":"cad2pdf","alternateName":"DWG 转 PDF","url":"https://5cad2pdf.com/zh/","description":"cad2pdf 是免费的在线 DWG 转 PDF 工具：把 AutoCAD DWG / DXF 图纸转成可打印的 PDF，支持 24×36、A1、A3 等纸张，按图框分页，颜色和图纸一致。文件只在本机浏览器里处理，不上传。","applicationCategory":"DesignApplication","operatingSystem":"Any (web browser)","inLanguage":"zh-CN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["DWG（R13 至最新版）和 DXF 转 PDF","纸张：24 × 36 in (ARCH D)、36 × 48 in (ARCH E)、18 × 24 in (ARCH C)、11 × 17 in (Tabloid)、8.5 × 11 in (Letter)、A1、A3","按图框分页（每个图框一页，和 AutoCAD 出图一样）","按布局出图（每个布局一页，带图签和视口）","框选打印范围：只打印图纸的一部分，每个框一页（同 AutoCAD 的「窗口」打印）","彩色或黑白","矢量或图片输出","批量转换：每张一个 PDF（ZIP）或合并成一个 PDF","文件只在本机浏览器里处理，不上传"],"author":{"@id":"https://5cad2pdf.com/#sissi"}},{"@type":"Person","@id":"https://5cad2pdf.com/#sissi","name":"Sissi"}]}</script>
 </head>
 <body>
 <div class="wrap">
@@ -260,7 +273,22 @@ button.go:disabled { opacity: .5; cursor: progress; }
 
     <section class="stage">
       <div class="meta" id="meta"></div>
-      <div class="sheetbox">
+      <div class="wintools" id="wintools" hidden>
+        <button type="button" class="winbtn" id="win-open" data-i18n="winOpen">框选打印范围</button>
+        <span class="winnote" id="win-note"></span>
+        <button type="button" class="winlink" id="win-clear" data-i18n="winClear" hidden>清除框选，恢复自动分页</button>
+      </div>
+      <div class="picker" id="picker" hidden>
+        <div class="pickbar">
+          <button type="button" id="pk-sel" aria-pressed="true" data-i18n="winSel">框选</button>
+          <button type="button" id="pk-zoom" aria-pressed="false" data-i18n="winZoom">放大</button>
+          <button type="button" id="pk-fit" data-i18n="winFit">全图</button>
+          <span class="pk-hint" data-i18n="winHint">在图上拖动画框，每个框打印成一页，可以画多个；点框上的编号删掉它。看不清时先用「放大」框一下要看的地方。</span>
+          <button type="button" class="pk-done" id="pk-done" data-i18n="winDone">完成</button>
+        </div>
+        <div class="pickview" id="pickview"></div>
+      </div>
+      <div class="sheetbox" id="sheetbox">
         <div class="sheets" id="sheet"></div>
       </div>
       <div class="legend" id="legend"></div>
@@ -274,6 +302,7 @@ button.go:disabled { opacity: .5; cursor: progress; }
     <details><summary data-i18n="q2">图纸会上传到服务器吗？</summary><p data-i18n="a2">不会。图纸只在你自己的浏览器里读取和转换，不经过任何服务器，适合有保密要求的图纸。</p></details>
     <details><summary data-i18n="q3">一个文件里有多个图框怎么办？</summary><p data-i18n="a3">默认按图框分页：每个图框生成一页，和在 AutoCAD 里逐个打印图框一样。也可以取消勾选，把整张图放在一页。</p></details>
     <details><summary data-i18n="q10">能一次转换多个文件吗？</summary><p data-i18n="a10">可以。选择文件时一次选多个，或一次拖入多个 .dwg / .dxf，再点「生成 PDF」。所有文件按当前的纸张、方向、颜色和线宽设置逐个转换，可以选「每张一个 PDF」打包成 ZIP 下载，或「合并成一个 PDF」。某个文件转不了会跳过并标出来，不影响其他文件。勾选「选好文件后自动生成 PDF」，选完文件就直接开始转，不用再点按钮。</p></details>
+    <details><summary data-i18n="q12">能只打印图纸的一部分吗？</summary><p data-i18n="a12">可以，和 AutoCAD 打印时选「窗口」一样。打开图纸后点预览上方的「框选打印范围」，在图上拖动画框，每个框打印成一页，可以画多个；看不清时先用「放大」框一下要看的地方。点「完成」后预览就按框选的范围分页，再生成 PDF。点「清除框选」恢复自动分页。</p></details>
     <details><summary data-i18n="q11">能把 PDF 转回 DWG 吗？</summary><p data-i18n="a11">可以。点顶部的「PDF 转 DWG」，把从 AutoCAD 等软件导出的 PDF 转成 DWG 或 DXF，线条、虚线、颜色和文字都能编辑，还能按图纸比例还原实际尺寸。同样免费，文件不上传。</p></details>
     <details><summary data-i18n="q4">「矢量」和「图片」输出有什么区别？</summary><p data-i18n="a4">矢量（默认）把线条和文字原样写进 PDF，放大多少倍都清楚，文件小、转得快。图片是把图纸渲染成高分辨率图像，图纸里插入了照片时请选图片。</p></details>
     <details><summary data-i18n="q5">不打印的图层会出现在 PDF 里吗？</summary><p data-i18n="a5">默认不会，和 AutoCAD 打印一样：设为「不打印」、冻结或关闭的图层都不出现在 PDF 里。需要的话可以勾选「打印不打印图层」。</p></details>
@@ -353,6 +382,9 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       h1: "DWG 图纸转 PDF", tag: "DWG · DXF → PDF · 文件只在本机浏览器里处理，不上传",
       pick: "选择或拖入图纸（可多选）", support: "支持 .dwg（R13 至最新版）和 .dxf", paper: "纸张", orient: "方向",
       auto: "自动", land: "横向", port: "纵向", color: "颜色", cColor: "彩色", cMono: "黑白",
+      winOpen: "框选打印范围", winClear: "清除框选，恢复自动分页", winNote: "已框选 {n} 个范围，每个范围一页", winSel: "框选", winZoom: "放大", winFit: "全图", winDone: "完成",
+      winHint: "在图上拖动画框，每个框打印成一页，可以画多个；点框上的编号删掉它。看不清时先用「放大」框一下要看的地方。",
+      q12: "能只打印图纸的一部分吗？", a12: "可以，和 AutoCAD 打印时选「窗口」一样。打开图纸后点预览上方的「框选打印范围」，在图上拖动画框，每个框打印成一页，可以画多个；看不清时先用「放大」框一下要看的地方。点「完成」后预览就按框选的范围分页，再生成 PDF。点「清除框选」恢复自动分页。",
       noplot: "打印「不打印」图层（AutoCAD 默认不打）", cnlayers: "显示中文翻译图层（原图设为不打印）", trim: "忽略离主图很远的零散对象", frames: "按图框分页（每个图框一页，和 AutoCAD 出图一样）", layouts: "按布局出图（图纸画在布局里时：每个布局一页，带图签和视口）", lw: "线宽", dropped: "未打印的图框外对象", mPages: "页数", pageN: "第 {n} 页", 
       fmt: "输出方式", fmtImg: "图片", fmtVec: "矢量", fmtHint: "矢量（默认）：线条和文字放大不糊，转得快，文件小。图片：原来的方式；图纸里有插入的照片时请选图片。", vecProg: "正在生成矢量 PDF…第 {n}/{m} 页", vec: "矢量",
       lwAuto: "自动（按图的疏密）", lw13: "0.13 mm　细", lw25: "0.25 mm　标准", lw35: "0.35 mm　粗", lw50: "0.50 mm　很粗",
@@ -425,6 +457,9 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       h1: "DWG to PDF", tag: "DWG · DXF → PDF · Files stay in your browser, nothing is uploaded",
       pick: "Choose or drop drawings (one or many)", support: ".dwg (R13 to latest) and .dxf", paper: "Sheet size", orient: "Orientation",
       auto: "Auto", land: "Landscape", port: "Portrait", color: "Color", cColor: "Color", cMono: "Black & white",
+      winOpen: "Select print area", winClear: "Clear the selection, back to automatic pages", winNote: "{n} area(s) selected, one page each", winSel: "Select", winZoom: "Zoom", winFit: "Whole drawing", winDone: "Done",
+      winHint: "Drag a box on the drawing; each box prints as one page, and you can draw several. Click a box's number to remove it. To see detail, use Zoom and drag around the part you want first.",
+      q12: "Can I print just part of a drawing?", a12: "Yes, like choosing “Window” when plotting in AutoCAD. Open the drawing, click “Select print area” above the preview and drag a box on the drawing; each box prints as one page, and you can draw several. Use Zoom first to see detail. Click Done and the preview pages follow your boxes; then make the PDF. “Clear the selection” goes back to automatic pages.",
       noplot: "Include layers set to not plot (AutoCAD leaves them out)", cnlayers: "Show the Chinese translation layers (set to not plot in the drawing)", trim: "Ignore stray objects far from the main drawing", frames: "One page per drawing frame (like plotting each title block in AutoCAD)", layouts: "Plot the layouts (sheets drawn on layout tabs: one page per layout, with its title block and viewports)", lw: "Line weight", dropped: "Objects outside frames left off", mPages: "Pages", pageN: "Page {n}", 
       fmt: "Output", fmtImg: "Image", fmtVec: "Vector", fmtHint: "Vector (default): lines and text stay sharp at any zoom, faster, smaller files. Image: the original method; choose it if the drawing contains inserted photos.", vecProg: "Creating vector PDF… page {n} of {m}", vec: "vector",
       lwAuto: "Auto (by drawing density)", lw13: "0.13 mm  fine", lw25: "0.25 mm  standard", lw35: "0.35 mm  bold", lw50: "0.50 mm  heavy",
@@ -945,7 +980,12 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
   // Drawings from Chinese design institutes for US projects often keep a Chinese translation of the
   // notes on its own layer, set to not plot so the issued sheets are English only: S-TEXT(CH),
   // S-TEXT-CHN, A-ANNO-中文 … The reader of a converted PDF often wants exactly those.
-  const isCnLayer = (name) => !/^defpoints$/i.test(name || "") && /(^|[^a-z])(ch|cn|chn|chs|chinese|zh)([^a-z]|$)|中文|翻译|汉字|中英/i.test(name || "");
+  // Only the layer's own name counts: a bound xref's layers carry the xref file name in front
+  // ("COVER SHEET - Chinese$0$G_FRAME"), which says nothing about what the layer holds.
+  const isCnLayer = (name) => {
+    const own = String(name || "").split(/\$\d+\$|\|/).pop();
+    return !/^defpoints$/i.test(own) && /(^|[^a-z])(ch|cn|chn|chs|chinese|zh)([^a-z]|$)|中文|翻译|汉字|中英/i.test(own);
+  };
 
   // ---------- Paper-space layouts ----------
   // Sheets drawn on layout tabs: the title block and notes sit in the layout, the drawing is what
@@ -1272,6 +1312,20 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
     return pagesBox.map((g, i) => ({ vb: { x: g.x0, y: g.y0, w: g.x1 - g.x0, h: g.y1 - g.y0 }, outside: i === 0 ? outside : 0 }));
   }
   function applyFrame() {
+    // Areas the user boxed on the drawing (like AutoCAD's "Window" plot): one page each.
+    if (state.windows && state.windows.length) {
+      state.pages = state.windows.map(w => {
+        const pg = { vb: w };
+        if (state.useLayouts && state.layoutPages) {
+          const cx = w.x + w.w / 2, cy = w.y + w.h / 2;
+          const L = state.layoutPages.find(p => cx >= p.vb.x && cx <= p.vb.x + p.vb.w && cy >= p.vb.y && cy <= p.vb.y + p.vb.h);
+          if (L) pg.layout = L.layout;
+        }
+        return pg;
+      });
+      state.dropped = 0; state.vb = state.pages[0].vb;
+      return;
+    }
     if (state.useLayouts && state.layoutPages) {
       state.pages = state.layoutPages.map(p => ({ vb: p.vb, layout: p.layout }));
       state.dropped = 0; state.vb = state.pages[0].vb;
@@ -1346,12 +1400,12 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
   // Preview: the drawing is turned into one SVG image (colours mapped to paper once) and every
   // page shows its part of that image. Copying the whole drawing into each page's preview made a
   // large file with many sheets run the browser out of memory.
-  function previewSource(pages) {
+  function previewSource(pages, own) {
     const mono = document.querySelector('input[name="color"]:checked').value === "mono";
     const lwPt = lwFixedMm() / 25.4 * 72;
     const key = [state.content && state.content.length, state.name, mono, lwPt, JSON.stringify(pages.map(p => p.vb))].join("|");
-    if (state.pv && state.pv.key === key) return state.pv;
-    if (state.pv) URL.revokeObjectURL(state.pv.url);
+    if (!own && state.pv && state.pv.key === key) return state.pv;
+    if (!own && state.pv) URL.revokeObjectURL(state.pv.url);
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     const scales = [];
     for (const pg of pages) {
@@ -1391,6 +1445,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       }
     })(top, 1);
     const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml" }));
+    if (own) return { key, url, U };           // the caller keeps (and frees) its own copy
     state.pv = { key, url, U };
     return state.pv;
   }
@@ -1437,12 +1492,130 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       (pages.length > 1 ? `<span>${t("mPages")} <b>${pages.length}</b></span>` : "") +
       `<span>${t("mText")} <b>${state.hasCJK ? t("tCJK") : t("tLatin")}</b></span>` +
       (state.dropped ? `<span>${t("dropped")} <b>${state.dropped}</b></span>` : "");
+    updateWinTools();
     $("legend").innerHTML = state.layers.slice(0, 24).map(([n, c]) => {
       const rgb = parseColor(c);
       const pc = rgb ? paperColor(rgb, { mono: false, darken: false }) : c;
       return `<span><i style="background:${pc}"></i>${esc(decodeMif(n))}</span>`;
     }).join("");
   }
+  // ---------- Select print area (AutoCAD's "Window" plot) ----------
+  // The whole drawing is shown; each box the user drags becomes one page. "Zoom" boxes in for detail.
+  const pick = { mode: "sel", V: null, E: null, src: null, svg: null };
+  function wholeExtents() {
+    if (state.useLayouts && state.layoutPages) {
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      for (const p of state.layoutPages) { x0 = Math.min(x0, p.vb.x); y0 = Math.min(y0, p.vb.y); x1 = Math.max(x1, p.vb.x + p.vb.w); y1 = Math.max(y1, p.vb.y + p.vb.h); }
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+    }
+    return frame(state.boxes, $("trim").checked).vb;
+  }
+  function updateWinTools() {
+    const n = (state.windows || []).length;
+    let multi = false; try { multi = !!(batch && batch.length > 1); } catch (e) { /* batch not set up yet */ }
+    $("wintools").hidden = !state.content || state.isSample || multi || !$("picker").hidden;
+    $("win-note").textContent = n ? t("winNote", { n }) : "";
+    $("win-clear").hidden = !n;
+  }
+  function openPicker() {
+    if (!state.content) return;
+    pick.E = wholeExtents();
+    const pad = Math.max(pick.E.w, pick.E.h) * 0.02;
+    pick.V = { x: pick.E.x - pad, y: pick.E.y - pad, w: pick.E.w + 2 * pad, h: pick.E.h + 2 * pad };
+    if (pick.src) URL.revokeObjectURL(pick.src.url);
+    pick.src = previewSource([{ vb: pick.E }], true);
+    pick.wins = (state.windows || []).map(w => Object.assign({}, w));
+    $("picker").hidden = false; $("sheetbox").hidden = true;
+    setPickMode("sel");
+    drawPicker();
+    updateWinTools();
+  }
+  function closePicker() {
+    if ($("picker").hidden) return;
+    $("picker").hidden = true; $("sheetbox").hidden = false; $("pickview").innerHTML = ""; pick.svg = null;
+    if (pick.src) { URL.revokeObjectURL(pick.src.url); pick.src = null; }
+    updateWinTools();
+  }
+  function setPickMode(m) { pick.mode = m; $("pk-sel").setAttribute("aria-pressed", String(m === "sel")); $("pk-zoom").setAttribute("aria-pressed", String(m === "zoom")); }
+  function drawPicker() {
+    const box = $("pickview");
+    if (!pick.svg) {
+      const svg = document.createElementNS(NS, "svg");
+      svg.setAttribute("xmlns", NS);
+      svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      const U = pick.src.U;
+      svg.innerHTML = `<rect x="${U.x}" y="${U.y}" width="${U.w}" height="${U.h}" fill="#fff"/><image href="${pick.src.url}" x="${U.x}" y="${U.y}" width="${U.w}" height="${U.h}" preserveAspectRatio="none"/><g class="wins"></g><rect class="drag" fill="none" stroke="#d9480f" stroke-dasharray="6 4" visibility="hidden"/>`;
+      box.innerHTML = ""; box.appendChild(svg); pick.svg = svg;
+      bindPicker(svg);
+    }
+    const V = pick.V;
+    pick.svg.setAttribute("viewBox", `${V.x} ${V.y} ${V.w} ${V.h}`);
+    // Stroke widths and label sizes in screen pixels, whatever the zoom.
+    const px = pxPerUnit();
+    const g = pick.svg.querySelector(".wins");
+    g.innerHTML = pick.wins.map((w, i) => {
+      const r = 11 / px, cx = w.x + r * 1.2, cy = w.y + r * 1.2;
+      return `<rect x="${w.x}" y="${w.y}" width="${w.w}" height="${w.h}" fill="rgba(29,91,184,.10)" stroke="#1d5bb8" stroke-width="${2 / px}"/>` +
+        `<g class="wl" data-i="${i}"><circle cx="${cx}" cy="${cy}" r="${r}" fill="#1d5bb8"/><text x="${cx}" y="${cy}" fill="#fff" font-size="${13 / px}" font-family="Arial, sans-serif" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`;
+    }).join("");
+    pick.svg.querySelector(".drag").setAttribute("stroke-width", 1.5 / px);
+  }
+  function pxPerUnit() {
+    const r = pick.svg.getBoundingClientRect();
+    return Math.max(1e-9, Math.min(r.width / pick.V.w, r.height / pick.V.h));
+  }
+  function svgPoint(e) {
+    const m = pick.svg.getScreenCTM();
+    if (!m) return { x: 0, y: 0 };
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
+    return { x: p.x, y: p.y };
+  }
+  function bindPicker(svg) {
+    let start = null;
+    const drag = () => svg.querySelector(".drag");
+    svg.addEventListener("pointerdown", e => {
+      const lab = e.target.closest && e.target.closest(".wl");
+      if (lab) { pick.wins.splice(+lab.getAttribute("data-i"), 1); drawPicker(); e.preventDefault(); return; }
+      if (e.button !== 0) return;
+      start = svgPoint(e); svg.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+    svg.addEventListener("pointermove", e => {
+      if (!start) return;
+      const p = svgPoint(e), d = drag();
+      d.setAttribute("x", Math.min(start.x, p.x)); d.setAttribute("y", Math.min(start.y, p.y));
+      d.setAttribute("width", Math.abs(p.x - start.x)); d.setAttribute("height", Math.abs(p.y - start.y));
+      d.setAttribute("visibility", "visible");
+    });
+    const end = (e) => {
+      if (!start) return;
+      const p = svgPoint(e), a = start; start = null;
+      drag().setAttribute("visibility", "hidden");
+      const r = { x: Math.min(a.x, p.x), y: Math.min(a.y, p.y), w: Math.abs(p.x - a.x), h: Math.abs(p.y - a.y) };
+      const px = pxPerUnit();
+      if (r.w * px < 6 || r.h * px < 6) return;            // a click, not a box
+      if (pick.mode === "zoom") { pick.V = r; setPickMode("sel"); }
+      else pick.wins.push(r);
+      drawPicker();
+    };
+    svg.addEventListener("pointerup", end);
+    svg.addEventListener("pointercancel", () => { start = null; drag().setAttribute("visibility", "hidden"); });
+    // Mouse wheel zooms about the pointer.
+    svg.addEventListener("wheel", e => {
+      e.preventDefault();
+      const p = svgPoint(e), k = Math.exp(Math.max(-1, Math.min(1, e.deltaY / 300)));
+      const V = pick.V, E = pick.E, maxW = Math.max(E.w, E.h) * 1.5;
+      const w = Math.min(maxW, V.w * k), h = V.h * (w / V.w);
+      pick.V = { x: p.x - (p.x - V.x) * (w / V.w), y: p.y - (p.y - V.y) * (h / V.h), w, h };
+      drawPicker();
+    }, { passive: false });
+  }
+  $("win-open").addEventListener("click", openPicker);
+  $("pk-sel").addEventListener("click", () => setPickMode("sel"));
+  $("pk-zoom").addEventListener("click", () => setPickMode("zoom"));
+  $("pk-fit").addEventListener("click", () => { const E = pick.E, pad = Math.max(E.w, E.h) * 0.02; pick.V = { x: E.x - pad, y: E.y - pad, w: E.w + 2 * pad, h: E.h + 2 * pad }; drawPicker(); });
+  $("pk-done").addEventListener("click", () => { state.windows = pick.wins.slice(); closePicker(); applyFrame(); render(); });
+  $("win-clear").addEventListener("click", () => { state.windows = []; applyFrame(); render(); });
+
   function setStatus(k, kind, v) { const s = $("status"); lastStatus = k ? { k, kind, v } : null; s.textContent = k ? (k instanceof UserError ? k.message : t(k, v)) : ""; s.className = "status" + (kind ? " " + kind : ""); }
   function showBusy(text) {
     const box = $("sheet");
@@ -1468,9 +1641,10 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
         if (!dwgLib) showBusy(t("loadingLib"));
         r = await dwgToSvg(buf);
       }
-      Object.assign(state, { layoutContent: null, layoutPages: null, layoutLayers: null, layoutDefault: false, boxes: null, cnLayers: null }, r, { name: file.name, isSample: false, file });
+      Object.assign(state, { layoutContent: null, layoutPages: null, layoutLayers: null, layoutDefault: false, boxes: null, cnLayers: null, windows: [] }, r, { name: file.name, isSample: false, file });
       if (!state.boxes) state.boxes = measureBoxes(r.content);
       state.modelContent = r.content; state.modelBoxes = state.boxes; state.modelLayers = r.layers;
+      closePicker();
       $("layouts-row").hidden = !state.layoutPages;
       $("cn-row").hidden = !(r.cnLayers && r.cnLayers.length);
       $("cn-names").textContent = r.cnLayers && r.cnLayers.length ? "(" + r.cnLayers.slice(0, 4).join(", ") + (r.cnLayers.length > 4 ? ", …" : "") + ")" : "";
@@ -2061,7 +2235,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
   $("cnlayers").checked = document.documentElement.lang !== "en";   // Chinese page: show them by default
   $("cnlayers").addEventListener("change", () => { if (state.file) loadFile(state.file); else render(); });
   ["trim", "frames"].forEach(id => $(id).addEventListener("change", () => { if (state.boxes) { applyFrame(); render(); } }));
-  $("layouts").addEventListener("change", () => { if (state.boxes) { useLayouts(); render(); } });
+  $("layouts").addEventListener("change", () => { if (state.boxes) { state.windows = []; closePicker(); useLayouts(); render(); } });
   document.querySelectorAll('input[name="orient"], input[name="color"]').forEach(r => r.addEventListener("change", render));
 
   // ---------- visitor count (Vercel Web Analytics, cached by /api/stats) ----------

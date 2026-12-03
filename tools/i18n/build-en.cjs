@@ -51,6 +51,7 @@ s = s.replace(/<script type="application\/ld\+json">(\{"@context":"https:\/\/sch
         "Sheet sizes: 24 × 36 in (ARCH D), 36 × 48 in (ARCH E), 18 × 24 in (ARCH C), 11 × 17 in (Tabloid), 8.5 × 11 in (Letter), A1, A3",
         "One page per drawing frame (like plotting each title block in AutoCAD)",
         "Plot the layouts: one page per layout, with its title block and viewports",
+        "Select print area: print just part of a drawing, one page per box (like AutoCAD's Window plot)",
         "Color or black & white",
         "Vector or image output",
         "Several files at once: one PDF each (ZIP) or merged into one PDF",
