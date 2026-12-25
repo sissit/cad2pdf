@@ -809,11 +809,44 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
   // DXF before AutoCAD 2007 is written in the drawing's code page ($DWGCODEPAGE: ANSI_936 is GBK), later
   // ones in UTF-8. Read as UTF-8 when the bytes are valid UTF-8, otherwise in the code page the file names.
   const DXF_CP = { 932: "shift_jis", 936: "gbk", 949: "euc-kr", 950: "big5", 874: "windows-874" };
-  function decodeDxf(buf) {
-    try { return new TextDecoder("utf-8", { fatal: true }).decode(buf); } catch (e) { /* not UTF-8 */ }
+  function dxfCodePage(buf) {
     const head = new TextDecoder("windows-1252").decode(buf.slice(0, 65536));
-    const cp = +((head.match(/\$DWGCODEPAGE\s+3\s+(?:ANSI_|DOS)?(\d+)/i) || [])[1] || 1252);
-    try { return new TextDecoder(DXF_CP[cp] || "windows-" + cp).decode(buf); }
+    return +((head.match(/\$DWGCODEPAGE\s+3\s+(?:ANSI_|DOS)?(\d+)/i) || [])[1] || 1252);
+  }
+  function isUtf8(buf) {
+    try { new TextDecoder("utf-8", { fatal: true }).decode(buf); return true; } catch (e) { return false; }
+  }
+  // Long text is stored in 250-byte pieces (group 3, the last one group 1). In a two-byte code page
+  // the cut can fall inside a character, and everything after it then reads as garbage. Move the
+  // stranded first byte to the start of the next piece. Returns the same buffer if nothing is cut.
+  function mendDxf(buf) {
+    const cp = dxfCodePage(buf);
+    if (![932, 936, 949, 950].includes(cp) || isUtf8(buf)) return buf;
+    const lead = cp === 932 ? (b) => (b >= 0x81 && b <= 0x9F) || (b >= 0xE0 && b <= 0xFC) : (b) => b >= 0x81 && b <= 0xFE;
+    const a = new Uint8Array(buf.slice(0)), n = a.length;
+    const lineEnd = (i) => { while (i < n && a[i] !== 10 && a[i] !== 13) i++; return i; };
+    const nextLine = (i) => (a[i] === 13 && a[i + 1] === 10 ? i + 2 : i + 1);
+    const code = (i, e) => { let v = ""; for (; i < e && v.length < 9; i++) v += String.fromCharCode(a[i]); return v.trim(); };
+    let i = 0, moved = false;
+    while (i < n) {
+      const ce = lineEnd(i), c = code(i, ce), vs = nextLine(ce), ve = lineEnd(vs);
+      i = nextLine(ve);
+      if (c !== "3" || i >= n) continue;
+      let k = vs;
+      while (k < ve) k += lead(a[k]) ? 2 : 1;
+      if (k === ve) continue;                       // ends on a whole character
+      const ne = lineEnd(i), nc = code(i, ne), start = nextLine(ne);
+      if ((nc !== "3" && nc !== "1") || start >= n) continue;
+      const b = a[ve - 1];
+      a.copyWithin(ve - 1, ve, start); a[start - 1] = b;
+      i--; moved = true;
+    }
+    return moved ? a.buffer : buf;
+  }
+  function decodeDxf(buf) {
+    if (isUtf8(buf)) return new TextDecoder("utf-8").decode(buf);
+    const cp = dxfCodePage(buf);
+    try { return new TextDecoder(DXF_CP[cp] || "windows-" + cp).decode(mendDxf(buf)); }
     catch (e) { return new TextDecoder("windows-1252").decode(buf); }
   }
   function dxfToSvg(text) {
@@ -1749,7 +1782,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
     if (hifiDoc && hifiDoc.key === key && hifiDoc.noplot === pk) return hifiDoc.ready.then(() => H);
     const file = state.file || new File([window.SAMPLE_DXF], "sample.dxf");
     const pre = state.preParsed;
-    const ready = file.arrayBuffer().then(buf => H.open(buf, file.name, { assetBase: HIFI_BASE, fontBase: HIFI_FONTS, drawNoPlotLayers: noplot, plotLayers, preParsed: pre }));
+    const ready = file.arrayBuffer().then(buf => H.open(/\.dxf$/i.test(file.name) ? mendDxf(buf) : buf, file.name, { assetBase: HIFI_BASE, fontBase: HIFI_FONTS, drawNoPlotLayers: noplot, plotLayers, preParsed: pre }));
     if (pre) ready.then(() => { if (state.preParsed === pre) state.preParsed = null; }, () => {});   // used once; free it
     hifiDoc = { key, noplot: pk, ready };
     ready.catch(() => { if (hifiDoc && hifiDoc.key === key) hifiDoc = null; });
