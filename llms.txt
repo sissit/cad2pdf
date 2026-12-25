@@ -4,7 +4,7 @@
 
 ## Tools
 
-- [DWG to PDF](https://5cad2pdf.com/): turns AutoCAD DWG (R13 to latest) and DXF drawings into PDF, one page per drawing frame, color or black & white, vector or image output
+- [DWG to PDF](https://5cad2pdf.com/): turns AutoCAD DWG (R13 to latest) and DXF drawings into PDF, one page per drawing frame, color, deep color or black & white, vector or image output
 - [DWG 转 PDF（中文）](https://5cad2pdf.com/zh/): the same DWG / DXF to PDF tool in Chinese
 - [PDF to DWG](https://5cad2pdf.com/pdf-to-dwg): turns vector PDF drawings exported from AutoCAD and similar programs back into editable DWG (AutoCAD 2000) or DXF (R12)
 - [PDF 转 DWG（中文）](https://5cad2pdf.com/zh/pdf-to-dwg): the same PDF to DWG / DXF tool in Chinese
@@ -17,7 +17,7 @@
 - Select print area: box any part of the drawing; each box prints as one page (like AutoCAD's "Window" plot).
 - Output: Vector (default; lines and text stay sharp at any zoom, smaller files) or Image (a high-resolution picture; for drawings with inserted photos). Line weight: auto, 0.13, 0.25, 0.35 or 0.50 mm.
 - Layers set to not plot, frozen layers and layers turned off are left out by default, as in AutoCAD plotting; an option includes layers set to not plot.
-- Several files at once: one PDF per drawing in a ZIP, or all merged into one PDF. A file that can't be converted is skipped and marked.
+- Several files at once (a ZIP of drawings can be picked directly): one PDF per drawing in a ZIP, or all merged into one PDF. A file that can't be converted is skipped and marked.
 - The drawing is centered on the sheet with a 0.5 in margin. The first DWG loads an 11 MB reader.
 - Fonts the computer doesn't have are replaced with look-alike fonts; Chinese text displays normally.
 

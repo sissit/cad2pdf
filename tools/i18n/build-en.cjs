@@ -52,9 +52,9 @@ s = s.replace(/<script type="application\/ld\+json">(\{"@context":"https:\/\/sch
         "One page per drawing frame (like plotting each title block in AutoCAD)",
         "Plot the layouts: one page per layout, with its title block and viewports",
         "Select print area: print just part of a drawing, one page per box (like AutoCAD's Window plot)",
-        "Color or black & white",
+        "Color, deep color (bright yellow, green and cyan darkened for print) or black & white",
         "Vector or image output",
-        "Several files at once: one PDF each (ZIP) or merged into one PDF",
+        "Several files at once, or a ZIP of drawings: one PDF each (ZIP) or merged into one PDF",
         "Files stay in your browser, nothing is uploaded"],
     });
   }

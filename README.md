@@ -9,8 +9,9 @@ Free CAD conversion in the browser at [5cad2pdf.com](https://5cad2pdf.com). File
 - Sheets drawn on layout tabs: one page per layout, with its title block and what its viewports show (scale, clipping, layers frozen in a viewport), as AutoCAD plots a layout
 - Select print area: drag boxes on the drawing (with a zoom), each box prints as one page, like AutoCAD's "Window" plot
 - Chinese translation layers (no-plot layers named like S-TEXT(CH)) can be shown with one checkbox
-- Color (as set in the drawing) or black & white
-- Several files at once, as a ZIP or one merged PDF
+- Color (as set in the drawing), deep color (bright yellow, green and cyan darkened so they print clearly) or black & white
+- Several files at once (or a ZIP of drawings), as a ZIP or one merged PDF
+- Drawing frames are found even when loose objects lie beside the sheets
 
 **PDF to DWG / DXF** (`/pdf-to-dwg`)
 

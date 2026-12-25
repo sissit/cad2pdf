@@ -647,7 +647,18 @@ function emitPage(draws, o) {
     const c = mt.uniforms && mt.uniforms.u_color ? mt.uniforms.u_color.value : mt.color;
     if (!c || !c.isColor) return null;
     const hex = c.getHex();
-    return o.mono ? (hex === 0xffffff ? 0xffffff : 0) : hex;
+    if (o.mono) return hex === 0xffffff ? 0xffffff : 0;
+    if (o.deep) {
+      // Deep color: bright, saturated ink (yellow, green, cyan) is darkened so it prints clearly
+      // on white; greys, black and white are left alone. Same rule as the page's preview.
+      const r = hex >> 16, g = (hex >> 8) & 255, b = hex & 255, L = o.deepLum || 0.5;
+      const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      if (Math.max(r, g, b) - Math.min(r, g, b) >= 60 && lum > L) {
+        const k = L / lum;
+        return (Math.round(r * k) << 16) | (Math.round(g * k) << 8) | Math.round(b * k);
+      }
+    }
+    return hex;
   };
   const setStroke = (hex, w) => {
     if (hex !== curStroke) { put(rgbOp(hex, 'RG')); curStroke = hex; }
