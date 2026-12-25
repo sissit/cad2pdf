@@ -1543,7 +1543,7 @@ window.SAMPLE_DXF = "  0\nSECTION\n  2\nHEADER\n  9\n$ACADVER\n  1\nAC1015\n  9\
       state.brightShare = all ? bright / all : 0;
     }
     const mode = colorMode(), dh = $("deep-hint");
-    dh.hidden = !(mode === "deep" || (mode === "color" && state.brightShare > 0.05));
+    dh.hidden = !(mode === "deep" || (mode === "color" && !state.isSample && state.brightShare > 0.05));
     dh.textContent = mode === "deep" ? t("deepOn") : t("deepHint");
   }
   // ---------- Select print area (AutoCAD's "Window" plot) ----------
