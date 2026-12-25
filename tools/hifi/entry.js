@@ -3,7 +3,7 @@
 // either the linework or the text, so the page can thicken lines to the plot
 // line weight without smearing text.
 import { AcApDocManager, AcApFontUtil, LIBREDWG_PARSER_WORKER_FILE, MTEXT_RENDERER_WORKER_FILE, collectTextStyleFontNames } from '@mlightcad/cad-simple-viewer';
-import { AcCmEventManager, acdbHostApplicationServices, AcDbArcAlignedText, AcDbBlockReference, AcDbDatabaseConverterManager, AcDbDimension, AcDbEntity, AcDbHatch, AcDbLeader, AcDbFileType, AcDbMLeader, AcDbMText, AcDbPolyline, AcDbRenderingCache, AcDbTable, AcDbText, AcDbViewport } from '@mlightcad/data-model';
+import { AcCmEventManager, acdbHostApplicationServices, AcDbArcAlignedText, AcDbBlockReference, AcDbDatabaseConverterManager, AcDbDimension, AcDbEntity, AcDbHatch, AcDbLeader, AcDbFileType, AcDbMLeader, AcDbMText, AcDbOle2Frame, AcDbPolyline, AcDbRasterImage, AcDbRenderingCache, AcDbTable, AcDbText, AcDbViewport } from '@mlightcad/data-model';
 import { AcGeArea2d, AcGeBox2d, AcGePoint2d, AcGePoint3d, AcGePolyline2d } from '@mlightcad/geometry-engine';
 import polybool from '@velipso/polybool';
 import { AcDbLibreDwgConverter } from '@mlightcad/libredwg-converter';
@@ -1181,6 +1181,31 @@ window.CADHIFI = {
     const db = mgr.curDocument.database;
     const a = db.extmin, b = db.extmax;
     return { x0: a.x, y0: a.y, x1: b.x, y1: b.y };
+  },
+  // Pictures the drawing uses, so the page can say which ones the PDF lacks. `linked`: photo files the
+  // drawing only points to (their pixels are not in it, so no output has them). `embedded`: pictures
+  // stored in the drawing, which only the image output prints. `blocks`: layout blocks being printed.
+  pictures(blocks) {
+    const db = mgr.curDocument.database, bt = db.tables.blockTable, lyt = db.tables.layerTable;
+    const n = { linked: 0, embedded: 0 }, seen = new Set();
+    const shown = (x) => {
+      if (x.__hidden) return false;
+      let L = null; try { L = lyt.getAt(x.layer); } catch (e) { /* */ }
+      return !L || !(L.isFrozen || L.isOff || L.isPlottable === false);
+    };
+    const visit = (rec) => {
+      if (!rec || seen.has(rec)) return;
+      seen.add(rec);
+      for (const x of rec.newIterator()) {
+        if (!shown(x)) continue;
+        if (x instanceof AcDbOle2Frame) n.embedded++;
+        else if (x.constructor === AcDbRasterImage) { if (x.isImageShown !== false) n[x.image ? 'embedded' : 'linked']++; }
+        else if (x.blockName != null) visit(x.blockTableRecord || bt.getAt(x.blockName));
+      }
+    };
+    visit(bt.modelSpace);
+    for (const b of blocks || []) visit(bt.getAt(b));
+    return n;
   },
   // Fonts the drawing asked for that the viewer had to replace (names only), for usage stats.
   missingFonts() {

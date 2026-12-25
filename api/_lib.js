@@ -29,6 +29,8 @@ export async function counts(prefix, windows, keep = Math.max(...windows)) {
   if (old.length) await del(old).catch(() => {});
   return n;
 }
+// Whether someone signed in to the admin page from this address in the last 30 days.
+export const known = async (who) => (await counts(`rl/known/${who}/`, [30 * 24 * 60 * 60 * 1000]))[0] > 0;
 export const recent = async (prefix, ms) => (await counts(prefix, [ms]))[0];
 export const mark = (prefix) => put(`${prefix}${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, '1', { access: 'private', addRandomSuffix: false });
 

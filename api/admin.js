@@ -1,7 +1,8 @@
 // POST /api/admin — password-protected list / mark done / delete of feedback.
 // Wrong passwords: 5 within 15 minutes lock that visitor for 15 minutes; 10 within 24 hours lock
-// it for 24 hours (a correct password clears the count). More than 30 wrong passwords from everyone in an hour pause logins for an hour.
-import { json, visitor, counts, mark, list, del, readJson, writeJson, passwordOk } from './_lib.js';
+// it for 24 hours (a correct password clears the count). More than 30 wrong passwords from everyone in an hour pause logins for an hour,
+// except from addresses that signed in during the last 30 days, so strangers cannot lock the owner out.
+import { json, visitor, counts, known, mark, list, del, readJson, writeJson, passwordOk } from './_lib.js';
 import { hasToken, query, LAUNCH, tomorrow, daysAgo } from './_analytics.js';
 
 const MIN = 60 * 1000, HOUR = 60 * MIN, DAY = 24 * HOUR;
@@ -14,7 +15,7 @@ export async function POST(request) {
   const [all] = await counts('rl/loginall/', [HOUR]);
   if (f24 >= 10) return json(429, { error: 'locked', minutes: 24 * 60 });
   if (f15 >= 5) return json(429, { error: 'locked', minutes: 15 });
-  if (all >= 30) return json(429, { error: 'locked', minutes: 60 });
+  if (all >= 30 && !(await known(who))) return json(429, { error: 'locked', minutes: 60 });
   if (!passwordOk(body.password)) {
     await mark(`rl/login/${who}/`); await mark('rl/loginall/');
     const left = Math.min(5 - (f15 + 1), 10 - (f24 + 1));
@@ -23,6 +24,7 @@ export async function POST(request) {
   // A correct password clears this visitor's wrong-password count.
   if (f24 > 0) { const r = await list({ prefix: `rl/login/${who}/`, limit: 1000 }); if (r.blobs.length) await del(r.blobs.map(b => b.url)).catch(() => {}); }
   const action = body.action || 'list';
+  if (action === 'list' && !(await known(who))) await mark(`rl/known/${who}/`);
   if (action === 'stats') {
     if (!hasToken()) return json(200, { configured: false });
     try {

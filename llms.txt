@@ -32,7 +32,7 @@
 
 ## Limits
 
-- DWG to PDF reads DWG files from AutoCAD R13 up to the latest release, and DXF files. A few DWG files can't be read; saving the drawing as DXF in AutoCAD and converting that gives the same result.
+- DWG to PDF reads DWG files from AutoCAD R13 up to the latest release, and DXF files. A few DWG files can't be read; saving the drawing as DXF in AutoCAD and converting that usually works. A DXF is converted from model space only; for sheets drawn on layout tabs, save as DWG 2018.
 - PDF to DWG cannot convert scans or photos. Some PDFs store text as outlines (it comes across as lines), and a few use font encodings that come out garbled.
 
 ## Privacy
