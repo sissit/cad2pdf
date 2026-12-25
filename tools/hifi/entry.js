@@ -386,6 +386,18 @@ async function hideLayers(names) {
   AcDbRenderingCache.instance.clear(); await redraw(mgr); await settle(mgr.curView);
 }
 
+// Font names a drawing uses: its text styles' fonts, and faces named inside notes (MTEXT \\fSimHei|b1;).
+function drawingFontNames(db) {
+  const names = new Set(collectTextStyleFontNames(db));
+  for (const rec of db.tables.blockTable.newIterator()) for (const x of rec.newIterator()) {
+    if (!(x instanceof AcDbMText)) continue;
+    const c = x.contents;
+    if (typeof c !== 'string' || c.indexOf('\\f') < 0 && c.indexOf('\\F') < 0) continue;
+    for (const m of c.matchAll(/\\[fF]([^|;\\]+)/g)) names.add(m[1].trim());
+  }
+  return [...names].filter(Boolean);
+}
+
 async function toModelSpace(view, db) {
   const ms = db.tables.blockTable.modelSpace.objectId;
   if (!ms || view.activeLayoutBtrId === ms) return false;
@@ -1089,19 +1101,24 @@ window.CADHIFI = {
     // or nothing. The PDF is made from model space: switch to it.
     // Layers the page asks to show although the drawing sets them to not plot (Chinese
     // translation layers): mark them plottable; the renderer checks this when it draws.
-    let plot = 0;
     for (const n of (opts && opts.plotLayers) || []) {
       let L = null; try { L = db.tables.layerTable.getAt(n); } catch (e) { /* */ }
-      if (L && L.isPlottable === false) { L.isPlottable = true; plot++; }
+      if (L && L.isPlottable === false) L.isPlottable = true;
     }
-    if (plot) { AcDbRenderingCache.instance.clear(); await redraw(m); await view.waitUntilIdle(120000); }
-    if (await toModelSpace(view, db)) { view.backgroundColor = 0xffffff; await view.waitUntilIdle(120000); }   // the switch put back the dark model-space background
+    // Everything that changes what is drawn (plottable layers, the fixes, the line work pass) is
+    // set before the drawing is drawn, so it is drawn once. Each full drawing pass of a big sheet
+    // (240,000 objects) took about two and a half minutes; opening used to draw it three times.
     for (const rec of db.tables.blockTable.newIterator()) for (const x of rec.newIterator()) if (x.visibility === false) x.__hidden = true;
     const fixed = hideFrozenInserts(db) + inheritLayer0(db) + leaderDimColors(db) + dashWidePolylines(db) + flattenElevation(db) + literalBackslashes(db) + paragraphUnits(db) + flattenMTextHeight(db) + mapLatinFonts(db);
-    // Every PDF starts with the line work pass, so open straight into it: one drawing pass here
-    // instead of one for 'all' and another for 'lines' when the PDF starts.
+    // Every PDF starts with the line work pass, so open straight into it.
     applyPass(db, 'lines'); pass = 'lines';
-    AcDbRenderingCache.instance.clear(); await redraw(m); await settle(view);
+    // Fonts first: text drawn while its font is still downloading is drawn with a stand-in and
+    // not redrawn, now that there is no earlier drawing pass to fetch them.
+    try { await mgr.loadFonts(drawingFontNames(db)); } catch (e) { /* drawn with fallbacks */ }
+    AcDbRenderingCache.instance.clear();
+    // Switching from a paper layout to model space draws model space, with all of the above.
+    if (await toModelSpace(view, db)) { view.backgroundColor = 0xffffff; await settle(view); }   // the switch put back the dark model-space background
+    else { await redraw(m); await settle(view); }
     await frame(); await frame();
     return true;
   },
